@@ -40,6 +40,7 @@ import {
   useResendVerification,
 } from "@/react-query/user-hook";
 import SessionLoader from "@/components/session-loader";
+import VerificationLoader from "@/components/verification-loader";
 
 // Email validation
 const ResendSchema = Yup.object({
@@ -184,8 +185,8 @@ function VerifyEmailContent() {
   const getStatusContent = () => {
     if (isChecking) {
       return {
-        icon: <CircularProgress size={42} thickness={4} />,
-        // icon: <SessionLoader/>,
+        // icon: <CircularProgress size={42} thickness={4} />,
+        icon: <VerificationLoader/>,
         title: "Verifying your email",
         description:
           "Please wait while we securely verify your email address.",
@@ -264,10 +265,10 @@ function VerifyEmailContent() {
           <Box
             sx={{
               backgroundColor: isDark
-                ? theme.palette.background.default
+                ? theme.palette.text.primary
                 : theme.palette.primary.contrastText,
               color: isDark
-                ? theme.palette.text.primary
+                ? theme.palette.background.default
                 : theme.palette.background.paper,
               display: "flex",
               alignItems: "center",
@@ -326,6 +327,10 @@ function VerifyEmailContent() {
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
+              backgroundColor:isDark
+                  ? theme.palette.primary.contrastText
+                  : theme.palette.secondary.contrastText,
+              // backgroundColor:"red",
               p: {
                 xs: 3,
                 sm: 4,
@@ -633,9 +638,10 @@ function VerificationFallback() {
         backgroundColor: theme.palette.background.default,
       }}
     >
-      <CircularProgress
+      <VerificationLoader/>
+      {/* <CircularProgress
         sx={{ color: theme.palette.primary.main }}
-      />
+      /> */}
     </Box>
   );
 }

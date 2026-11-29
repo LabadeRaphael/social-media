@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { loginUser, resendVerification, updateUser, verifyEmail, verifyRecoverAccount } from "@/api/user";
+import { loginUser, resendVerification, signupUser, updateUser, verifyEmail, verifyRecoverAccount } from "@/api/user";
 import { useQuery } from "@tanstack/react-query";
 import { UpdateUserPayload } from "@/types/update-user";
 import { getUserToken } from "@/api/user";
@@ -29,6 +29,11 @@ const useUserToken = (enabled: boolean) => {
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: false,
+  });
+};
+const useSignup = () => {
+  return useMutation({
+    mutationFn: signupUser,
   });
 };
 const useLogin = () => {
@@ -120,6 +125,6 @@ export const useVerifyRecoverAccount = () =>
 
 
 export {
- useUserToken, useLogin, useUpdateUser,
+ useUserToken, useSignup, useLogin, useUpdateUser,
  useVerifyEmail, useResendVerification
 };

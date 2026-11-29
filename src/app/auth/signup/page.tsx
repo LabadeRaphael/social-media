@@ -25,6 +25,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 import GoogleAuthButton from "@/components/auth/google-auth-button";
+import { useSignup } from "@/react-query/user-hook";
 // Yup validation schema
 const SignupSchema = Yup.object().shape({
   userName: Yup.string()
@@ -51,15 +52,10 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [apiMessage, setApiMessage] = useState<ApiMessage | null>(null);
-
+  const { mutateAsync: signup } = useSignup();
   useEffect(() => {
     AOS.init({ duration: 800, easing: "ease-in-out", once: true });
   });
-
-  const getBorderColor = (touched: boolean | undefined, error: string | undefined) => {
-    if (!touched) return undefined;
-    return error ? "error.main" : "success.main";
-  };
 
   return (
     <Container
@@ -169,23 +165,23 @@ export default function SignupPage() {
                 try {
                   setSubmitting(true)
 
-                  const res = await api.post("/auth/signup", {
+                  const res = await signup({
                     userName: values.userName,
                     email: values.email,
                     password: values.password,
                   });
                   // resetForm();
-                  console.log("Signup success:", res.data);
-                  const message = res?.data?.message
-                  const status = res?.data?.status
+                  console.log("Signup success:", res);
+                  const message = res?.message
+                  const status = res?.status
                   setApiMessage({ message: message, status: status });
                   // 🔹 Hide message after 3 seconds
-                  setTimeout(() => setApiMessage(null), 3000);
+                  // setTimeout(() => setApiMessage(null), 3000);
 
-                  // 🔹 Redirect after 2 seconds
-                  setTimeout(() => {
-                    router.push("/auth/login")
-                  }, 2000);
+                  // // 🔹 Redirect after 2 seconds
+                  // setTimeout(() => {
+                  //   router.push("/auth/login")
+                  // }, 2000);
 
                 } catch (err: any) {
                   const message = err.response?.data?.message || err.message

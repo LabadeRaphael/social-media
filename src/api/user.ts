@@ -2,56 +2,9 @@
 import { Message } from "@/types/messages";
 import api from "./axiosInstance";
 import { RequestEmailChangePayload } from "@/types/email-change";
-// import { useState } from "react";
-// import { useQueryClient } from "@tanstack/react-query";
-// const [skip, setSkip] = useState(0);
-
-
-// const getUserToken = async () => {
-//   try {
-//     const response = await api.get("/auth/token-info");
-//     return response.data;
-//   } catch (error: any) {
-//     if (error.response?.status !== 401) {
-//       throw error.response?.data || error;
-//     }
-//   }
-
-//   // Only reached when token-info returns 401.
-//   try {
-//     console.log("auth refresh-token trigger");
-
-//     const response = await api.post("/auth/refresh-token");
-//     return response.data;
-//   } catch (error: any) {
-//     throw error.response?.data || error;
-//   }
-// };
-
-
 import axios from "axios";
 import { LoginPayload } from "@/types/login";
-
-// const getUserToken = async () => {
-//   try {
-//     const response = await api.get("/auth/token-info");
-//     return response.data;
-//   } catch (error) {
-//     // Only attempt refresh when access-token validation returns 401.
-//     if (
-//       !axios.isAxiosError(error) ||
-//       error.response?.status !== 401
-//     ) {
-//       throw error;
-//     }
-//   }
-
-//   // Restore the session using the refresh-token cookie.
-//   const response = await api.post("/auth/refresh-token");
-//   return response.data;
-// };
-// import axios from "axios";
-// import api from "@/api/axiosInstance";
+import { SignupPayload } from "../types/signup";
 
 
 const getUserToken = async () => {
@@ -88,9 +41,22 @@ const getUserToken = async () => {
   }
 };
 
+const signupUser = async (values: SignupPayload) => {
+  try {
+    const response = await api.post("/auth/signup", values);
+    return response.data;
+  } catch (error:any) {
+    throw error.response?.data || error;
+  }
+};
+
 const loginUser = async (values:LoginPayload) => {
-  const response = await api.post("/auth/login", values);
-  return response.data;
+  try {
+    const response = await api.post("/auth/login", values);
+    return response.data;
+  } catch (error:any) {
+    throw error.response?.data || error;
+  }
 };
 
 const getCurrentUser = async () => {
@@ -385,7 +351,7 @@ const resendVerification = async (email: string) => {
 };
 
 export {
-  getCurrentUser,loginUser, getAllUsers,
+  getCurrentUser,signupUser,loginUser, getAllUsers,
   getAllConversations, createNewConversations,
   sendMessage, resetUnreadCount,
   getMessages, loadOlderMessages,
