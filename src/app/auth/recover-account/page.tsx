@@ -21,6 +21,7 @@ import MessageAlert from "@/components/message-alert";
 import Image from "next/image";
 import { ApiMessage } from "@/types/api-response";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
+import { useRecoverAccount } from "@/react-query/user-hook";
 
 const RecoverySchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
@@ -29,17 +30,14 @@ const RecoverySchema = Yup.object().shape({
 export default function RecoverAccountPage() {
   const theme = useTheme();
   const mode = theme.palette.mode;
-
   const [apiMessage, setApiMessage] = useState<ApiMessage | null>(null);
-
+  const [visible, setVisible] = useState(false);
+  const { mutateAsync: recoverAccountMutation, isPending } =
+    useRecoverAccount();
   useEffect(() => {
     AOS.init({ duration: 800, easing: "ease-in-out", once: true });
   }, []);
 
-  const getBorderColor = (touched: boolean | undefined, error: string | undefined) => {
-    if (!touched) return undefined;
-    return error ? "error.main" : "success.main";
-  };
 
   return (
     <Container
@@ -135,39 +133,37 @@ export default function RecoverAccountPage() {
             <Formik
               initialValues={{ email: "" }}
               validationSchema={RecoverySchema}
-              onSubmit={async (values, { setSubmitting }) => {
+              onSubmit={async (values) => {
                 try {
-                  setSubmitting(true);
-
-                  const res = await api.post("/auth/recover-account", {
-                    email: values.email,
-                  });
+                  const res = await recoverAccountMutation(values.email);
 
                   setApiMessage({
-                    message: res.data.message,
-                    status: res.data.status,
+                    message: res.message,
+                    status: res.status,
                   });
-
-                  setTimeout(() => setApiMessage(null), 3000);
+                  setVisible(true);
+                  // setTimeout(() => setApiMessage(null), 3000);
                 } catch (err: any) {
                   setApiMessage({
                     message: err.response?.data?.message || "Something went wrong",
                     status: false,
                   });
-
-                  setTimeout(() => setApiMessage(null), 3000);
-                } finally {
-                  setSubmitting(false);
+                  setVisible(true);
+                  // setTimeout(() => setApiMessage(null), 3000);
                 }
               }}
             >
               {({ values, errors, touched, handleChange, handleBlur, isValid, isSubmitting }) => (
                 <Form>
                   <Stack spacing={2}>
-                    {apiMessage && (
+                    {visible && apiMessage && (
                       <MessageAlert
                         message={apiMessage.message}
                         status={apiMessage.status}
+                        onClose={() => {
+                          setVisible(false)
+                          setApiMessage(null);
+                        }}
                       />
                     )}
 
@@ -195,14 +191,14 @@ export default function RecoverAccountPage() {
                       type="submit"
                       variant="contained"
                       fullWidth
-                      disabled={!isValid || isSubmitting}
+                      disabled={!isValid || isPending}
                       sx={{
                         borderRadius: 2,
                         fontWeight: "bold",
                         textTransform: "none",
                       }}
                     >
-                      {isSubmitting ? "Processing..." : "Recover Account"}
+                      {isSubmitting ? "Please wait..." : "Recover Account"}
                     </Button>
                   </Stack>
                 </Form>
@@ -211,7 +207,9 @@ export default function RecoverAccountPage() {
 
             <Typography
               variant="body2"
-              sx={{ mt: 2, textAlign: "center" }}
+              color="text.secondary"
+              fontWeight="bold"
+              sx={{ mt: { xs: 1.5, sm: 2 }, textAlign: "center", fontSize: { xs: "0.75rem", sm: "0.8rem", md: "0.85rem" } }}
             >
               Remembered your account?{" "}
               <Box

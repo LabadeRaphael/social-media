@@ -36,6 +36,7 @@ const refreshToken = async (router:any) => {
       scheduleTokenRefresh(res.data.accessTokenExpireAt, router);
     }
   } catch (err) {
+    clearTokenRefresh()
     console.error("Refresh token failed", err);
     // Optionally log out
     router.replace("/auth/login")

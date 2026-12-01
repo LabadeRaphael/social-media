@@ -5,11 +5,13 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { loginUser, resendVerification, signupUser, updateUser, verifyEmail, verifyRecoverAccount } from "@/api/user";
+import { loginUser, logOut, recoverAccount, resendVerification, signupUser, updateUser, verifyEmail, verifyRecoverAccount } from "@/api/user";
 import { useQuery } from "@tanstack/react-query";
 import { UpdateUserPayload } from "@/types/update-user";
 import { getUserToken } from "@/api/user";
-import { LoginPayload } from "@/types/login";
+import { clearTokenRefresh } from "@/utils/token-scheduler";
+import { useRouter } from "next/router";
+import { useCallback } from "react";
 // const useUserToken = (enabled: boolean) => {
 //   return useQuery({
 //     queryKey: ["user-token"],
@@ -47,6 +49,12 @@ const useLogin = () => {
         queryKey: ["user-token"],
       });
     },
+  });
+};
+
+const useRecoverAccount = () => {
+  return useMutation({
+    mutationFn: recoverAccount,
   });
 };
 const useUpdateUser = () => {
@@ -116,15 +124,34 @@ const useResendVerification = () => {
   });
 };
 
-export const useVerifyRecoverAccount = () =>
+const useVerifyRecoverAccount = () =>
   useMutation({
     mutationFn: (token: string) => verifyRecoverAccount(token),
     retry: false,
   });
 
 
+const useLogout = () => {
+  const queryClient = useQueryClient();
 
+  const logout = useCallback(async () => {
+    try {
+      const response = await logOut();
+      return response;
+    } finally {
+      clearTokenRefresh();
+
+      await queryClient.cancelQueries();
+
+      queryClient.setQueryData(["user-token"], null);
+    }
+  }, [queryClient]);
+
+  return { logout };
+};
 export {
- useUserToken, useSignup, useLogin, useUpdateUser,
- useVerifyEmail, useResendVerification
+  useUserToken, useSignup, useLogin,
+  useRecoverAccount, useUpdateUser,
+  useVerifyEmail, useResendVerification,
+  useVerifyRecoverAccount, useLogout
 };

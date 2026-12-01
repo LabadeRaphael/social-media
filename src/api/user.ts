@@ -9,7 +9,7 @@ import { SignupPayload } from "../types/signup";
 
 const getUserToken = async () => {
   console.log("get user trigger");
-  
+
   try {
     const response = await api.get("/auth/token-info");
     console.log("get user /auth/token-info", response);
@@ -36,7 +36,7 @@ const getUserToken = async () => {
       console.log("get user /auth/refresh-token error", error);
       return null;
     }
-     console.log("error", error);
+    console.log("error", error);
     throw error;
   }
 };
@@ -45,18 +45,31 @@ const signupUser = async (values: SignupPayload) => {
   try {
     const response = await api.post("/auth/signup", values);
     return response.data;
-  } catch (error:any) {
+  } catch (error: any) {
     throw error.response?.data || error;
   }
 };
 
-const loginUser = async (values:LoginPayload) => {
+const loginUser = async (values: LoginPayload) => {
   try {
     const response = await api.post("/auth/login", values);
     return response.data;
-  } catch (error:any) {
+  } catch (error: any) {
     throw error.response?.data || error;
   }
+};
+const recoverAccount = async (email: string) => {
+  try {
+    const response= await api.post("/auth/recover-account", {
+      email,
+    });
+    console.log(response);
+    
+    return response.data;
+  } catch (error: any) {
+    throw error.response?.data || error;
+  }
+
 };
 
 const getCurrentUser = async () => {
@@ -329,11 +342,11 @@ const verifyEmail = async (token: string) => {
     const response = await api.post("/auth/verify-email", {
       token,
     });
-    console.log("verifyEmail",response.data);
-    
+    console.log("verifyEmail", response.data);
+
     return response.data;
   } catch (error: any) {
-     console.log("verifyEmail", error);
+    console.log("verifyEmail", error);
     throw error.response?.data || error;
   }
 };
@@ -351,7 +364,8 @@ const resendVerification = async (email: string) => {
 };
 
 export {
-  getCurrentUser,signupUser,loginUser, getAllUsers,
+  getCurrentUser, signupUser, loginUser, 
+  recoverAccount,getAllUsers,
   getAllConversations, createNewConversations,
   sendMessage, resetUnreadCount,
   getMessages, loadOlderMessages,
@@ -361,6 +375,6 @@ export {
   unblockUser, clearChat,
   logOut, deleteAccount,
   requestEmailChange, verifyRecoverAccount,
-  verifyEmailChange, verifyEmail, resendVerification, 
+  verifyEmailChange, verifyEmail, resendVerification,
   getUserToken, searchConversationMessages
 }

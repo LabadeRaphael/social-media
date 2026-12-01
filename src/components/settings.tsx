@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import * as Yup from "yup";
 import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/react-query/query-hooks";
-import { useUpdateUser } from "@/react-query/user-hook";
+import { useLogout, useUpdateUser } from "@/react-query/user-hook";
 import toast from "react-hot-toast";
 import { useFormik } from "formik";
 import { deleteAccount, logOut, requestEmailChange } from "@/api/user";
@@ -264,11 +264,14 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
 
     setShowDeleteModal(!showDeleteModal)
   }
-
+const { logout } = useLogout();
+  
   const handleLogout = async () => {
     try {
       setIsLogout(true)
-      const response = await logOut()
+      const response = await logout()
+      console.log("logout ", response);
+      
       toast.success(response?.message)
       setTimeout(() => {
         router.push("/auth/login")

@@ -19,10 +19,8 @@ import "aos/dist/aos.css";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { Eye, EyeOff, Mail } from "lucide-react";
-import api from "@/api/axiosInstance";
 import MessageAlert from "@/components/message-alert";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 import GoogleAuthButton from "@/components/auth/google-auth-button";
 import { useSignup } from "@/react-query/user-hook";
@@ -48,10 +46,10 @@ interface ApiMessage {
 export default function SignupPage() {
   const theme = useTheme();
   const mode = theme.palette.mode;
-  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [apiMessage, setApiMessage] = useState<ApiMessage | null>(null);
+  const [visible, setVisible] = useState(false);
   const { mutateAsync: signup } = useSignup();
   useEffect(() => {
     AOS.init({ duration: 800, easing: "ease-in-out", once: true });
@@ -175,6 +173,7 @@ export default function SignupPage() {
                   const message = res?.message
                   const status = res?.status
                   setApiMessage({ message: message, status: status });
+                  setVisible(true);
                   // 🔹 Hide message after 3 seconds
                   // setTimeout(() => setApiMessage(null), 3000);
 
@@ -187,8 +186,7 @@ export default function SignupPage() {
                   const message = err.response?.data?.message || err.message
                   const status = err.response?.data?.status
                   setApiMessage({ message: message, status: status });
-                  // 🔹 Hide message after 3 seconds
-                  setTimeout(() => setApiMessage(null), 3000);
+                  setVisible(true);
                   console.error("Signup error:", err.response?.data || err.message);
                 } finally {
                   setSubmitting(false);
@@ -198,10 +196,14 @@ export default function SignupPage() {
               {({ values, errors, touched, handleChange, handleBlur, isValid, isSubmitting }) => (
                 <Form>
                   <Stack spacing={{ xs: 1, sm: 1.5, md: 2 }}>
-                    {apiMessage && (
+                    {visible && apiMessage && (
                       <MessageAlert
                         message={apiMessage.message}
                         status={apiMessage.status}
+                        onClose={() => {
+                          setVisible(false)
+                          setApiMessage(null);
+                        }}
                       />
                     )}
                     {/* Username */}
@@ -348,11 +350,13 @@ export default function SignupPage() {
             </Formik>
             {/* Google Authentication */}
             <GoogleAuthButton
-              onError={(message) =>
+              onError={(message) => {
                 setApiMessage({
                   message,
                   status: false,
-                })
+                });
+                setVisible(true);
+              }
               }
             />
             <Typography
@@ -371,11 +375,44 @@ export default function SignupPage() {
               variant="body2"
               color="text.secondary"
               fontWeight="bold"
-              sx={{ mt: { xs: 1.5, sm: 2 }, textAlign: "center", fontSize: { xs: "0.75rem", sm: "0.8rem", md: "0.85rem" } }}
+              sx={{
+                mt: { xs: 1.5, sm: 2 },
+                textAlign: "center",
+                fontSize: { xs: "0.75rem", sm: "0.8rem", md: "0.85rem" },
+              }}
             >
-              <Box component="a" href="/auth/forgot-password" sx={{ color: theme.palette.primary.main, textDecoration: "none", fontWeight: "bold", "&:hover": { textDecoration: "underline" } }}>
-                forgotten password?
-              </Box>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={{ xs: 1, sm: 2 }}
+                alignItems="center"
+                justifyContent="center"
+              >
+                <Box
+                  component="a"
+                  href="/auth/forgot-password"
+                  sx={{
+                    color: theme.palette.primary.main,
+                    textDecoration: "none",
+                    fontWeight: "bold",
+                    "&:hover": { textDecoration: "underline" },
+                  }}
+                >
+                  Forgotten password?
+                </Box>
+
+                <Box
+                  component="a"
+                  href="/auth/recover-account"
+                  sx={{
+                    color: theme.palette.primary.main,
+                    textDecoration: "none",
+                    fontWeight: "bold",
+                    "&:hover": { textDecoration: "underline" },
+                  }}
+                >
+                  Recover account?
+                </Box>
+              </Stack>
             </Typography>
           </Grid>
         </Grid>

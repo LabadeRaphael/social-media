@@ -203,6 +203,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useVerifyRecoverAccount } from "@/react-query/user-hook";
+import VerificationLoader from "@/components/verification-loader";
 
 type VerificationStatus =
   | "checking"
@@ -232,7 +233,7 @@ function VerificationFallback() {
       justifyContent="center"
       bgcolor={theme.palette.background.default}
     >
-      <CircularProgress />
+      <VerificationLoader />
     </Box>
   );
 }
@@ -404,11 +405,12 @@ function VerifyRecoverAccountContent() {
           >
             <Stack spacing={2} alignItems="center" maxWidth={380}>
               {isChecking ? (
-                <CircularProgress
-                  size={42}
-                  thickness={4}
-                  sx={{ color: theme.palette.primary.main }}
-                />
+                <VerificationLoader />
+                // <CircularProgress
+                //   size={42}
+                //   thickness={4}
+                //   sx={{ color: theme.palette.primary.main }}
+                // />
               ) : (
                 <Box
                   sx={{

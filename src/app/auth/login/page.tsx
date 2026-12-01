@@ -43,6 +43,7 @@ export default function LoginPage() {
   const [disabled, setDisabled] = useState(false);
   const [count, setCount] = useState(0)
   const [apiMessage, setApiMessage] = useState<ApiMessage | null>(null);
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
     AOS.init({ duration: 800, easing: "ease-in-out", once: true });
   });
@@ -159,9 +160,9 @@ export default function LoginPage() {
                   const message = res?.message
                   const status = res?.status
                   setApiMessage({ message: message, status: status });
-                  
+                  setVisible(true);
                   // app intilizer handles this
-                  
+
                   // // // 🔹 Hide message after 3 seconds
                   // setTimeout(() => setApiMessage(null), 3000);
 
@@ -173,8 +174,9 @@ export default function LoginPage() {
                   const message = err.response?.data?.message || err.message
                   const status = err.response?.data?.status
                   setApiMessage({ message: message, status: status });
+                  setVisible(true);
                   // 🔹 Hide message after 3 seconds
-                  setTimeout(() => setApiMessage(null), 3000);
+                  // setTimeout(() => setApiMessage(null), 3000);
                   // setDisabled(true)
                   console.error("Login error:", err.response?.data || err.message);
                   if (err.response?.data?.timeLeft) {
@@ -207,10 +209,14 @@ export default function LoginPage() {
                   <Stack spacing={{ xs: 1, sm: 1.5, md: 2 }}>
                     <GoogleAuthError />
                     <GoogleAcccountDeletionSuccess />
-                    {apiMessage && (
+                    {visible && apiMessage && (
                       <MessageAlert
                         message={apiMessage.message}
                         status={apiMessage.status}
+                        onClose={() => {
+                          setVisible(false)
+                          setApiMessage(null);
+                        }}
                       />
                     )}
                     {/* Email */}
@@ -299,11 +305,13 @@ export default function LoginPage() {
             </Formik>
             {/* Google Authentication */}
             <GoogleAuthButton
-              onError={(message) =>
+              onError={(message) => {
                 setApiMessage({
                   message,
                   status: false,
-                })
+                });
+                setVisible(true);
+              }
               }
             />
             <Typography
@@ -330,11 +338,44 @@ export default function LoginPage() {
               variant="body2"
               color="text.secondary"
               fontWeight="bold"
-              sx={{ mt: { xs: 1.5, sm: 2 }, textAlign: "center", fontSize: { xs: "0.75rem", sm: "0.8rem", md: "0.85rem" } }}
+              sx={{
+                mt: { xs: 1.5, sm: 2 },
+                textAlign: "center",
+                fontSize: { xs: "0.75rem", sm: "0.8rem", md: "0.85rem" },
+              }}
             >
-              <Box component="a" href="/auth/forgot-password" sx={{ color: theme.palette.primary.main, textDecoration: "none", fontWeight: "bold", "&:hover": { textDecoration: "underline" } }}>
-                forgotten password?
-              </Box>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={{ xs: 1, sm: 2 }}
+                alignItems="center"
+                justifyContent="center"
+              >
+                <Box
+                  component="a"
+                  href="/auth/forgot-password"
+                  sx={{
+                    color: theme.palette.primary.main,
+                    textDecoration: "none",
+                    fontWeight: "bold",
+                    "&:hover": { textDecoration: "underline" },
+                  }}
+                >
+                  Forgotten password?
+                </Box>
+
+                <Box
+                  component="a"
+                  href="/auth/recover-account"
+                  sx={{
+                    color: theme.palette.primary.main,
+                    textDecoration: "none",
+                    fontWeight: "bold",
+                    "&:hover": { textDecoration: "underline" },
+                  }}
+                >
+                  Recover account?
+                </Box>
+              </Stack>
             </Typography>
           </Grid>
         </Grid>

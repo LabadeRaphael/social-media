@@ -34,15 +34,11 @@ export default function ForgotPasswordPage() {
     const mode = theme.palette.mode;
 
     const [apiMessage, setApiMessage] = useState<ApiMessage | null>(null);
+    const [visible, setVisible] = useState(false);
 
     useEffect(() => {
         AOS.init({ duration: 800, easing: "ease-in-out", once: true });
     });
-
-    const getBorderColor = (touched: boolean | undefined, error: string | undefined) => {
-        if (!touched) return undefined;
-        return error ? "error.main" : "success.main";
-    };
 
     return (
         <Container
@@ -166,19 +162,24 @@ export default function ForgotPasswordPage() {
                                     const message = res?.data?.message
                                     const status = res?.data?.status
                                     setApiMessage({ message: message, status: status });
+
                                     // 🔹 Hide message after 3 seconds
-                                    setTimeout(() => setApiMessage(null), 3000);
+                                    // setTimeout(() => setApiMessage(null), 3000);
+                                    setVisible(true);
 
                                     // 🔹 Redirect after 2 seconds
-                                    setTimeout(() => {
-                                        window.location.href = "/auth/reset-password";
-                                    }, 2000);
+                                    //   router.push("/auth/login")
+
+                                    // setTimeout(() => {
+                                    //     window.location.href = "/auth/reset-password";
+                                    // }, 2000);
                                 } catch (err: any) {
                                     const message = err.response?.data.message
                                     const status = err.response?.data.status
                                     setApiMessage({ message: message, status: status });
+                                    setVisible(true);
                                     // 🔹 Hide message after 3 seconds
-                                    setTimeout(() => setApiMessage(null), 3000);
+                                    // setTimeout(() => setApiMessage(null), 3000);
                                     console.error("Forgot Password Submission error:", err.response?.data || err.message);
                                 } finally {
                                     setSubmitting(false);
@@ -189,10 +190,14 @@ export default function ForgotPasswordPage() {
                             {({ values, errors, touched, handleChange, handleBlur, isValid, isSubmitting }) => (
                                 <Form>
                                     <Stack spacing={{ xs: 1.5, sm: 2, md: 2.5 }}>
-                                        {apiMessage && (
+                                        {visible && apiMessage && (
                                             <MessageAlert
                                                 message={apiMessage.message}
                                                 status={apiMessage.status}
+                                                onClose={() => {
+                                                    setVisible(false)
+                                                    setApiMessage(null);
+                                                }}
                                             />
                                         )}
                                         {/* Email */}
@@ -241,7 +246,7 @@ export default function ForgotPasswordPage() {
                                                 },
                                             }}
                                         >
-                                            {isSubmitting ? "Processing..." : "Send Reset Link"}
+                                            {isSubmitting ? "Please wait..." : "Send Reset Link"}
 
                                         </Button>
                                     </Stack>

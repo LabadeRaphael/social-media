@@ -41,6 +41,7 @@ import {
 } from "@/react-query/user-hook";
 import SessionLoader from "@/components/session-loader";
 import VerificationLoader from "@/components/verification-loader";
+import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 
 // Email validation
 const ResendSchema = Yup.object({
@@ -164,7 +165,7 @@ function VerifyEmailContent() {
 
       setResendMessage(
         response?.message ||
-          "If an unverified account exists for that email, a verification link will be sent."
+        "If an unverified account exists for that email, a verification link will be sent."
       );
 
       resetForm();
@@ -186,7 +187,7 @@ function VerifyEmailContent() {
     if (isChecking) {
       return {
         // icon: <CircularProgress size={42} thickness={4} />,
-        icon: <VerificationLoader/>,
+        icon: <VerificationLoader />,
         title: "Verifying your email",
         description:
           "Please wait while we securely verify your email address.",
@@ -327,10 +328,10 @@ function VerifyEmailContent() {
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
-              backgroundColor:isDark
-                  ? theme.palette.primary.contrastText
-                  : theme.palette.secondary.contrastText,
-              // backgroundColor:"red",
+              backgroundColor: isDark
+                ? theme.palette.primary.contrastText
+                : theme.palette.secondary.contrastText,
+
               p: {
                 xs: 3,
                 sm: 4,
@@ -502,10 +503,10 @@ function VerifyEmailContent() {
                           textAlign: "left",
                           ...(isDark && resendSuccess
                             ? {
-                                backgroundColor:
-                                  "rgba(255,194,68,0.12)",
-                                color: accentColor,
-                              }
+                              backgroundColor:
+                                "rgba(255,194,68,0.12)",
+                              color: accentColor,
+                            }
                             : {}),
                         }}
                       >
@@ -560,6 +561,12 @@ function VerifyEmailContent() {
                                   ? errors.email
                                   : " "
                               }
+                              sx={getAuthTextFieldSx({
+                                theme,
+                                mode,
+                                touched: touched.email,
+                                error: errors.email,
+                              })}
                               InputProps={{
                                 startAdornment: (
                                   <Box
@@ -597,7 +604,7 @@ function VerifyEmailContent() {
                               }}
                             >
                               {isSubmitting ||
-                              resendVerificationMutation.isPending
+                                resendVerificationMutation.isPending
                                 ? "Sending verification email..."
                                 : "Resend verification email"}
                             </Button>
@@ -638,7 +645,7 @@ function VerificationFallback() {
         backgroundColor: theme.palette.background.default,
       }}
     >
-      <VerificationLoader/>
+      <VerificationLoader />
       {/* <CircularProgress
         sx={{ color: theme.palette.primary.main }}
       /> */}
