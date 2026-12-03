@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 
 export default function VerificationLoader() {
@@ -64,6 +64,22 @@ export default function VerificationLoader() {
                             justifyContent: "center",
                             bgcolor: "background.paper",
                             boxShadow: `0 4px 24px ${alpha(gold, 0.16)}`,
+                            animation: "verification-pulse 2s ease-in-out infinite",
+
+                            "@keyframes verification-pulse": {
+                                "0%, 100%": {
+                                    transform: "scale(1)",
+                                    opacity: 1,
+                                },
+                                "50%": {
+                                    transform: "scale(0.94)",
+                                    opacity: 0.85,
+                                },
+                            },
+
+                            "@media (prefers-reduced-motion: reduce)": {
+                                animation: "none",
+                            },
                         }}
                     >
                         <Image
