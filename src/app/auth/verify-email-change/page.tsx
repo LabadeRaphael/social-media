@@ -13,7 +13,6 @@ import { useEffect, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import Image from "next/image";
-import api from "@/api/axiosInstance";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiMessage } from "@/types/api-response";
 import { verifyEmailChange } from "@/api/user";

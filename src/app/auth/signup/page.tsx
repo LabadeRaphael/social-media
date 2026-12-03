@@ -162,7 +162,7 @@ export default function SignupPage() {
               onSubmit={async (values, { setSubmitting }) => {
                 try {
                   setSubmitting(true)
-
+                  setVisible(false)
                   const res = await signup({
                     userName: values.userName,
                     email: values.email,

@@ -20,6 +20,7 @@ import MessageAlert from "@/components/message-alert";
 import api from "@/api/axiosInstance";
 import Image from "next/image";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
+import { Mail } from "lucide-react";
 
 // Yup validation schema
 const ForgotPasswordSchema = Yup.object().shape({
@@ -153,7 +154,7 @@ export default function ForgotPasswordPage() {
                             onSubmit={async (values, { setSubmitting }) => {
                                 try {
                                     setSubmitting(true)
-
+                                    setVisible(false)
                                     const res = await api.post("/auth/forgot-password", {
                                         email: values.email,
                                     });
@@ -213,6 +214,20 @@ export default function ForgotPasswordPage() {
                                             variant="outlined"
                                             error={touched.email && Boolean(errors.email)}
                                             helperText={touched.email ? errors.email : " "}
+                                            InputProps={{
+                                                startAdornment: (
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            mr: 1,
+                                                            color: "text.secondary",
+                                                        }}
+                                                    >
+                                                        <Mail size={18} />
+                                                    </Box>
+                                                ),
+                                            }}
                                             sx={
                                                 getAuthTextFieldSx({
                                                     theme,

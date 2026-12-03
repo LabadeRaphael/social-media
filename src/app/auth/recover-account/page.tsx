@@ -22,6 +22,7 @@ import Image from "next/image";
 import { ApiMessage } from "@/types/api-response";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 import { useRecoverAccount } from "@/react-query/user-hook";
+import { Mail } from "lucide-react";
 
 const RecoverySchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
@@ -135,8 +136,8 @@ export default function RecoverAccountPage() {
               validationSchema={RecoverySchema}
               onSubmit={async (values) => {
                 try {
+                  setVisible(false)
                   const res = await recoverAccountMutation(values.email);
-
                   setApiMessage({
                     message: res.message,
                     status: res.status,
@@ -178,6 +179,20 @@ export default function RecoverAccountPage() {
                       size="small"
                       error={touched.email && Boolean(errors.email)}
                       helperText={touched.email ? errors.email : " "}
+                      InputProps={{
+                        startAdornment: (
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              mr: 1,
+                              color: "text.secondary",
+                            }}
+                          >
+                            <Mail size={18} />
+                          </Box>
+                        ),
+                      }}
                       sx={
                         getAuthTextFieldSx({
                           theme,

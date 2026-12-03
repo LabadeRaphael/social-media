@@ -12,7 +12,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Container,
   Paper,
   Stack,
@@ -25,6 +24,8 @@ import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import {
   MailCheck,
@@ -125,6 +126,10 @@ function VerifyEmailContent() {
       },
     });
   };
+
+  useEffect(() => {
+    AOS.init({ duration: 800, easing: "ease-in-out", once: true });
+  });
 
   useEffect(() => {
     if (!token) {
@@ -242,6 +247,8 @@ function VerifyEmailContent() {
       }}
     >
       <Paper
+        data-aos="fade-up"
+        data-aos-duration="800"
         elevation={3}
         sx={{
           borderRadius: { xs: 1, sm: 2 },

@@ -18,8 +18,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
-import { Eye, EyeOff } from "lucide-react";
-import api from "@/api/axiosInstance";
+import { Eye, EyeOff, Mail } from "lucide-react";
 import MessageAlert from "@/components/message-alert";
 import Image from "next/image";
 import { ApiMessage } from "@/types/api-response";
@@ -150,7 +149,7 @@ export default function LoginPage() {
               onSubmit={async (values, { setSubmitting }) => {
                 try {
                   setSubmitting(true)
-
+                  setVisible(false)
                   const res = await login({
                     email: values.email,
                     password: values.password,
@@ -232,6 +231,20 @@ export default function LoginPage() {
                       variant="outlined"
                       error={touched.email && Boolean(errors.email)}
                       helperText={touched.email ? errors.email : " "}
+                      InputProps={{
+                        startAdornment: (
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              mr: 1,
+                              color: "text.secondary",
+                            }}
+                          >
+                            <Mail size={18} />
+                          </Box>
+                        ),
+                      }}
                       sx={
                         getAuthTextFieldSx({
                           theme,
