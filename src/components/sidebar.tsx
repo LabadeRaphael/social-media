@@ -19,6 +19,8 @@ import {
   LinearProgress,
   MenuItem,
   Menu,
+  Tooltip,
+  ListItemIcon,
 } from "@mui/material";
 import {
   Search,
@@ -26,9 +28,10 @@ import {
   MessageCircle,
   Mic,
   Settings,
+  LogOut,
 } from "lucide-react";
 import Image from "next/image";
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import debounce from "lodash/debounce";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -51,6 +54,8 @@ import { ThemeSwitcher } from "./Theme/themeswitcher";
 import { getFileType } from "./file-type-formater";
 import TypingIndicator from "./typing-indicator";
 import { useTheme } from "@mui/material/styles";
+import DynamicModal from "./dynamic-modal";
+import LogoutConfirmation from "./logout-confirmation";
 
 interface User {
   id: string;
@@ -66,7 +71,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
 
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
-
+const [showLogoutModal, setShowLogoutModal] = useState(false);
   const dispatch = useDispatch();
 
   const selectedChat = useSelector(
@@ -106,6 +111,13 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
     useState<null | HTMLElement>(null);
 
   const isMoreMenuOpen = Boolean(moreMenuAnchorEl);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const handleNewChat = () => {
+    setSearchTerm("");
+    setDebouncedSearch("");
+    searchInputRef.current?.focus();
+  };
 
   const handleMoreMenuOpen = (
     event: React.MouseEvent<HTMLButtonElement>
@@ -113,14 +125,30 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
     setMoreMenuAnchorEl(event.currentTarget);
   };
 
+  const [accountMenuAnchor, setAccountMenuAnchor] =
+    useState<null | HTMLElement>(null);
+
+  const isAccountMenuOpen = Boolean(accountMenuAnchor);
+
+  const handleAccountMenuOpen = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    setAccountMenuAnchor(event.currentTarget);
+  };
+
+  const handleAccountMenuClose = () => {
+    setAccountMenuAnchor(null);
+  };
+
+  const handleOpenSettings = () => {
+    handleAccountMenuClose();
+    setActiveView("settings");
+  };
+
   const handleMoreMenuClose = () => {
     setMoreMenuAnchorEl(null);
   };
 
-  const handleOpenSettings = () => {
-    handleMoreMenuClose();
-    setActiveView("settings");
-  };
   // search input
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -479,8 +507,6 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
 
           <IconButton
             size="small"
-            // aria-label="Chats"
-            // onClick={() => setActiveView("chats")}
             sx={{
               width: 36,
               height: 36,
@@ -495,31 +521,30 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
               },
             }}
           >
-            <MessageCircle size={19} strokeWidth={1.9} />
+            <Tooltip title="New chat" arrow>
+              <IconButton
+                size="small"
+                aria-label="Start a new chat"
+                onClick={handleNewChat}
+                sx={{
+                  width: { xs: 34, sm: 36 },
+                  height: { xs: 34, sm: 36 },
+                  borderRadius: 1.75,
+                  color: "text.secondary",
+                  transition: "all 0.2s ease",
+                  "&:hover": {
+                    color: "primary.main",
+                    bgcolor: "action.hover",
+                  },
+                }}
+              >
+                <MessageCircle size={19} strokeWidth={1.9} />
+              </IconButton>
+            </Tooltip>
           </IconButton>
 
-          {/* <IconButton
-            size="small"
-            aria-label="More options"
-            onClick={() => setActiveView("settings")}
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: 1.75,
-              color: "text.secondary",
-              "&:hover": {
-                color: "primary.main",
-                bgcolor:
-                  theme.palette.mode === "dark"
-                    ? "rgba(255,194,68,0.10)"
-                    : "rgba(255,194,68,0.12)",
-              },
-            }}
-          >
-            <MoreVertical size={19} strokeWidth={1.9} />
-          </IconButton> */}
           {/* More options */}
-          <IconButton
+          {/* <IconButton
             size="small"
             aria-label="More options"
             aria-haspopup="menu"
@@ -545,7 +570,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
             }}
           >
             <MoreVertical size={19} strokeWidth={1.9} />
-          </IconButton>
+          </IconButton> */}
           <Menu
             anchorEl={moreMenuAnchorEl}
             open={isMoreMenuOpen}
@@ -598,6 +623,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
           placeholder="Search or start new chat"
           value={searchTerm}
           onChange={handleSearchChange}
+          inputRef={searchInputRef}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -1034,42 +1060,150 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
 
       {/* ================= PROFILE FOOTER ================= */}
       {currentUser && (
+        // <Box
+        //   onClick={() => setActiveView("settings")}
+        //   sx={{
+        //     flexShrink: 0,
+        //     px: 1.5,
+        //     py: 1.35,
+        //     borderTop: "1px solid",
+        //     borderColor: "divider",
+        //     bgcolor:
+        //       theme.palette.mode === "dark"
+        //         ? "rgba(255,255,255,0.018)"
+        //         : "rgba(0,0,0,0.012)",
+        //     cursor: "pointer",
+        //     transition: "background-color 0.18s ease",
+
+        //     "&:hover": {
+        //       bgcolor:
+        //         theme.palette.mode === "dark"
+        //           ? "rgba(255,194,68,0.055)"
+        //           : "rgba(255,194,68,0.065)",
+        //     },
+        //   }}
+        // >
+        //   <Stack
+        //     direction="row"
+        //     spacing={1.25}
+        //     alignItems="center"
+        //   >
+        //     <Box
+        //       sx={{
+        //         position: "relative",
+        //         flexShrink: 0,
+        //       }}
+        //     >
+        //       <Avatar
+        //         src={currentUser?.avatarUrl}
+        //         sx={{
+        //           width: 42,
+        //           height: 42,
+        //           bgcolor: "primary.main",
+        //           fontSize: "0.9rem",
+        //           fontWeight: 600,
+        //         }}
+        //       >
+        //         {currentUser?.userName?.[0]?.toUpperCase()}
+        //       </Avatar>
+
+        //       <Box
+        //         sx={{
+        //           position: "absolute",
+        //           right: -1,
+        //           bottom: -1,
+        //           width: 10,
+        //           height: 10,
+        //           borderRadius: "50%",
+        //           bgcolor: "primary.main",
+        //           border: "2px solid",
+        //           borderColor: "background.paper",
+        //         }}
+        //       />
+        //     </Box>
+
+        //     <Box
+        //       sx={{
+        //         minWidth: 0,
+        //         flex: 1,
+        //       }}
+        //     >
+        //       <Typography
+        //         sx={{
+        //           fontSize: "0.82rem",
+        //           fontWeight: 600,
+        //           color: "text.primary",
+        //           overflow: "hidden",
+        //           textOverflow: "ellipsis",
+        //           whiteSpace: "nowrap",
+        //         }}
+        //       >
+        //         {currentUser?.userName
+        //           ? currentUser.userName.at(0)?.toUpperCase() +
+        //           currentUser.userName.slice(1).toLowerCase()
+        //           : "Unknown User"}
+        //       </Typography>
+
+        //       <Typography
+        //         sx={{
+        //           mt: 0.2,
+        //           fontSize: "0.69rem",
+        //           color: "text.secondary",
+        //           overflow: "hidden",
+        //           textOverflow: "ellipsis",
+        //           whiteSpace: "nowrap",
+        //         }}
+        //       >
+        //         {currentUser?.email}
+        //       </Typography>
+        //     </Box>
+
+        //     <MoreVertical
+        //       size={17}
+        //       strokeWidth={1.8}
+        //       color={theme.palette.text.secondary}
+        //     />
+        //   </Stack>
+        // </Box>
         <Box
-          onClick={() => setActiveView("settings")}
           sx={{
-            flexShrink: 0,
-            px: 1.5,
-            py: 1.35,
+            p: 1.5,
             borderTop: "1px solid",
             borderColor: "divider",
-            bgcolor:
-              theme.palette.mode === "dark"
-                ? "rgba(255,255,255,0.018)"
-                : "rgba(0,0,0,0.012)",
-            cursor: "pointer",
-            transition: "background-color 0.18s ease",
-
-            "&:hover": {
-              bgcolor:
-                theme.palette.mode === "dark"
-                  ? "rgba(255,194,68,0.055)"
-                  : "rgba(255,194,68,0.065)",
-            },
           }}
         >
-          <Stack
-            direction="row"
-            spacing={1.25}
-            alignItems="center"
-          >
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            {/* Profile shortcut */}
             <Box
+              onClick={() => setActiveView("settings")}
               sx={{
-                position: "relative",
-                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                flex: 1,
+                minWidth: 0,
+                gap: 1.5,
+                cursor: "pointer",
+                borderRadius: 2,
+                p: 0.5,
+                bgcolor:
+                  theme.palette.mode === "dark"
+                    ? "rgba(177, 88, 88, 0.02)"
+                    : "rgba(0,0,0,0.012)",
+                transition: "background-color 0.18s ease",
+
+                "&:hover": {
+                  bgcolor:
+                    theme.palette.mode === "dark"
+                      ? "rgba(255,194,68,0.055)"
+                      : "rgba(255,194,68,0.065)",
+                },
+
               }}
             >
+
               <Avatar
-                src={currentUser?.avatarUrl}
+                src={currentUser?.avatarUrl || ""}
+                alt={currentUser?.userName || "User"}
                 sx={{
                   width: 42,
                   height: 42,
@@ -1081,62 +1215,105 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
                 {currentUser?.userName?.[0]?.toUpperCase()}
               </Avatar>
 
-              <Box
-                sx={{
-                  position: "absolute",
-                  right: -1,
-                  bottom: -1,
-                  width: 10,
-                  height: 10,
-                  borderRadius: "50%",
-                  bgcolor: "primary.main",
-                  border: "2px solid",
-                  borderColor: "background.paper",
-                }}
-              />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2" fontWeight={700} noWrap>
+                  {currentUser?.userName
+                    ? currentUser.userName.at(0)?.toUpperCase() +
+                    currentUser.userName.slice(1).toLowerCase()
+                    : "Unknown User"}
+                </Typography>
+
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  noWrap
+                >
+                  {currentUser?.email}
+                </Typography>
+              </Box>
             </Box>
 
-            <Box
-              sx={{
-                minWidth: 0,
-                flex: 1,
+            {/* Account menu trigger */}
+            <Tooltip title="Account options">
+              <IconButton
+                onClick={handleAccountMenuOpen}
+                aria-label="Account options"
+                aria-haspopup="true"
+                aria-expanded={isAccountMenuOpen}
+                aria-controls={
+                  isAccountMenuOpen ? "account-menu" : undefined
+                }
+                size="small"
+                sx={{
+                  borderRadius: 2,
+                  color: "text.secondary",
+                  "&:hover": {
+                    bgcolor: "action.hover",
+                    color: "text.primary",
+                  },
+                }}
+              >
+                <MoreVertical size={20} />
+              </IconButton>
+            </Tooltip>
+
+            <Menu
+              id="account-menu"
+              anchorEl={accountMenuAnchor}
+              open={isAccountMenuOpen}
+              onClose={handleAccountMenuClose}
+              anchorOrigin={{
+                vertical: "top",
+                horizontal: "right",
+              }}
+              transformOrigin={{
+                vertical: "bottom",
+                horizontal: "right",
+              }}
+              slotProps={{
+                paper: {
+                  sx: {
+                    minWidth: 190,
+                    mt: -1,
+                    borderRadius: 2.5,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    boxShadow: 4,
+                  },
+                },
               }}
             >
-              <Typography
+              <MenuItem onClick={handleOpenSettings}>
+                <ListItemIcon>
+                  <Settings size={18} />
+                </ListItemIcon>
+                <ListItemText>Settings</ListItemText>
+              </MenuItem>
+              <Divider sx={{ my: 0.5 }} />
+
+              <MenuItem
+                onClick={() => {
+                  handleAccountMenuClose();
+                  setShowLogoutModal(true);
+                }}
                 sx={{
-                  fontSize: "0.82rem",
-                  fontWeight: 600,
-                  color: "text.primary",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
+                  color: "error.main",
+                  "& .MuiListItemIcon-root": {
+                    color: "error.main",
+                  },
                 }}
               >
-                {currentUser?.userName
-                  ? currentUser.userName.at(0)?.toUpperCase() +
-                  currentUser.userName.slice(1).toLowerCase()
-                  : "Unknown User"}
-              </Typography>
+                <ListItemIcon>
+                  <LogOut size={18} />
+                </ListItemIcon>
 
-              <Typography
-                sx={{
-                  mt: 0.2,
-                  fontSize: "0.69rem",
-                  color: "text.secondary",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {currentUser?.email}
-              </Typography>
-            </Box>
-
-            <MoreVertical
-              size={17}
-              strokeWidth={1.8}
-              color={theme.palette.text.secondary}
-            />
+                <ListItemText>Log out</ListItemText>
+              </MenuItem>
+            </Menu>
+              <LogoutConfirmation
+                open={showLogoutModal}
+                onClose={() => setShowLogoutModal(false)}
+              />
           </Stack>
         </Box>
       )}

@@ -9,20 +9,22 @@ import {
   LockKeyhole,
   Mail,
   Camera,
+  Palette,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import * as Yup from "yup";
-import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/react-query/query-hooks";
 import { useLogout, useUpdateUser } from "@/react-query/user-hook";
 import toast from "react-hot-toast";
 import { useFormik } from "formik";
-import { deleteAccount, logOut, requestEmailChange } from "@/api/user";
+import { deleteAccount, requestEmailChange } from "@/api/user";
 import DynamicModal from "./dynamic-modal";
 import { Avatar, Box, Button, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Typography, useTheme } from "@mui/material";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 import GoogleDeleteError from "./auth/google-act-deletion-error";
+import AppearanceSettings from "./Theme/apperance-settings";
+import LogoutConfirmation from "./logout-confirmation";
 interface SettingProp {
   setActiveView: (view: 'chat' | 'settings') => void;
 }
@@ -76,7 +78,6 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
 
   const theme = useTheme();
   const mode = theme.palette.mode;
-  const router = useRouter()
   const { data: currentUser } = useCurrentUser();
   const [userName, setUserName] = useState(currentUser?.userName || "");
   const [email, setEmail] = useState(currentUser?.email || "");
@@ -256,31 +257,9 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleLogoutModal = () => {
-    setShowLogoutModal(!showLogoutModal)
-  }
-
   const handleShowDeleteModal = () => {
 
     setShowDeleteModal(!showDeleteModal)
-  }
-const { logout } = useLogout();
-  
-  const handleLogout = async () => {
-    try {
-      setIsLogout(true)
-      const response = await logout()
-      console.log("logout ", response);
-      
-      toast.success(response?.message)
-      setTimeout(() => {
-        router.push("/auth/login")
-      }, 2000);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update profile")
-    } finally {
-      setIsLogout(false)
-    }
   }
 
   const showSaveChangesModal = () => {
@@ -298,7 +277,7 @@ const { logout } = useLogout();
       savePasswordFormik.setFieldTouched("saveAuthPassword", true);
       return false;
     }
-    
+
     // Google-only accounts must verify their Google identity
     // before setting their first password.
     if (!currentUser?.hasPassword && password && !googlePasswordVerified) {
@@ -334,14 +313,15 @@ const { logout } = useLogout();
       setIsupdate(false);
     }
   };
+  const { logout } = useLogout();
   const handleDelete = async () => {
     if (!validateDeletePassword()) return;
     setLoading(true);
     try {
       await deleteAccount(reAuthPassword);
       setShowDeleteModal(false);
-      handleLogout(); // log out user after deletion
-
+      // handleLogout(); // log out user after deletion
+      await logout();
     } catch (error: any) {
       toast.error(error?.message)
     } finally {
@@ -600,7 +580,7 @@ const { logout } = useLogout();
           </Stack>
         </Box>
 
-        {/* Change email modal: existing behavior preserved */}
+        {/* Change email modal*/}
         <DynamicModal
           open={openEmailModal}
           title="Change email address"
@@ -694,6 +674,47 @@ const { logout } = useLogout();
             )}
           </Stack>
         </DynamicModal>
+      </Paper>
+
+      {/* APPEARANCE SECTION */}
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2, sm: 3, md: 3.5 },
+          borderRadius: 4,
+          bgcolor: "background.paper",
+          border: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
+          <Box
+            sx={{
+              width: 42,
+              height: 42,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: 2.5,
+              color: "primary.main",
+              bgcolor: "rgba(255,194,68,0.12)",
+            }}
+          >
+            <Palette size={21} />
+          </Box>
+
+          <Box>
+            <Typography variant="h6" fontWeight={750}>
+              Appearance
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Personalize your Nestfinity experience.
+            </Typography>
+          </Box>
+        </Stack>
+
+        <Divider sx={{ mb: 3 }} />
+
+        <AppearanceSettings />
       </Paper>
 
       {/* SECURITY SECTION */}
@@ -1028,8 +1049,7 @@ const { logout } = useLogout();
           <Button
             variant="outlined"
             startIcon={<LogOut size={17} />}
-            onClick={handleLogoutModal}
-            disabled={isLogout}
+            onClick={() => setShowLogoutModal(true)}
             sx={{
               borderRadius: 2.5,
               px: 2.5,
@@ -1044,7 +1064,7 @@ const { logout } = useLogout();
               },
             }}
           >
-            {isLogout ? "Logging out..." : "Log out"}
+            Log out
           </Button>
         </Box>
 
@@ -1119,19 +1139,9 @@ const { logout } = useLogout();
           </Stack>
         </Box>
 
-        {/* Logout confirmation */}
-        <DynamicModal
+        <LogoutConfirmation
           open={showLogoutModal}
-          title="Log out of Nestfinity?"
-          description="You will be signed out of your account on this device."
-          confirmText={isLogout ? "Logging out..." : "Yes, log out"}
-          confirmColor="error"
-          disabled={isLogout}
           onClose={() => setShowLogoutModal(false)}
-          onConfirm={async () => {
-            await handleLogout();
-            setShowLogoutModal(false);
-          }}
         />
 
         {/* Delete confirmation */}
