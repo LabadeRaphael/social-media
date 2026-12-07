@@ -22,7 +22,7 @@ import { deleteAccount, requestEmailChange } from "@/api/user";
 import DynamicModal from "./dynamic-modal";
 import { Avatar, Box, Button, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Typography, useTheme } from "@mui/material";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
-import GoogleDeleteError from "./auth/google-act-deletion-error";
+import GoogleDeleteError from "./auth/google/google-act-deletion-error";
 import AppearanceSettings from "./Theme/apperance-settings";
 import LogoutConfirmation from "./logout-confirmation";
 interface SettingProp {

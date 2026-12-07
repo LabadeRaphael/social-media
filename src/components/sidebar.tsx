@@ -54,7 +54,6 @@ import { ThemeSwitcher } from "./Theme/themeswitcher";
 import { getFileType } from "./file-type-formater";
 import TypingIndicator from "./typing-indicator";
 import { useTheme } from "@mui/material/styles";
-import DynamicModal from "./dynamic-modal";
 import LogoutConfirmation from "./logout-confirmation";
 
 interface User {
@@ -460,7 +459,7 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
             }}
           >
             <Image
-              src="/logo.png"
+              src="/images/logo.png"
               alt="Nestfinity logo"
               width={42}
               height={42}
