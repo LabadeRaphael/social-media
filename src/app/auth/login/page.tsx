@@ -22,7 +22,7 @@ import { Eye, EyeOff, Mail } from "lucide-react";
 import MessageAlert from "@/components/message-alert";
 import Image from "next/image";
 import { ApiMessage } from "@/types/api-response";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 import GoogleAuthButton from "@/components/auth/google-auth-button";
 import GoogleAuthError from "@/components/auth/google-auth-error";
@@ -38,6 +38,8 @@ export default function LoginPage() {
   const theme = useTheme();
   const mode = theme.palette.mode;
   const router = useRouter()
+  const searchParams = useSearchParams();
+  const reason = searchParams.get("reason");
   const [showPassword, setShowPassword] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [count, setCount] = useState(0)
@@ -45,8 +47,25 @@ export default function LoginPage() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     AOS.init({ duration: 800, easing: "ease-in-out", once: true });
-  });
+  }, []);
   const { mutateAsync: login, isPending } = useLogin();
+  useEffect(() => {
+    if (reason === "email-changed") {
+      setApiMessage({
+        message: "Your email address has been changed successfully. Please log in using your new email address.",
+        status: true,
+      });
+      setVisible(true);
+    }
+    if (reason === "email-verified") {
+      setApiMessage({
+        message:
+          "Your email address has been verified successfully. You can now log in to your Nestfinity account.",
+        status: true,
+      });
+      setVisible(true);
+    }
+  }, [reason]);
   return (
     <Container
       maxWidth="lg"

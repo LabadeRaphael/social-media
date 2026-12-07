@@ -40,7 +40,6 @@ import {
   useVerifyEmail,
   useResendVerification,
 } from "@/react-query/user-hook";
-import SessionLoader from "@/components/session-loader";
 import VerificationLoader from "@/components/verification-loader";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 
@@ -129,7 +128,7 @@ function VerifyEmailContent() {
 
   useEffect(() => {
     AOS.init({ duration: 800, easing: "ease-in-out", once: true });
-  });
+  },[]);
 
   useEffect(() => {
     if (!token) {
@@ -419,7 +418,7 @@ function VerifyEmailContent() {
                   variant="contained"
                   size="large"
                   onClick={() =>
-                    router.replace("/auth/login")
+                    router.replace("/auth/login?reason=email-verified")
                   }
                   sx={{
                     mt: 1,
@@ -653,9 +652,6 @@ function VerificationFallback() {
       }}
     >
       <VerificationLoader />
-      {/* <CircularProgress
-        sx={{ color: theme.palette.primary.main }}
-      /> */}
     </Box>
   );
 }

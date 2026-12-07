@@ -361,11 +361,11 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
       >
         <Box>
           <Typography
-            variant="h4"
+            variant="h5"
             sx={{
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              fontSize: { xs: "1.75rem", sm: "2.1rem" },
+              fontWeight: 700,
+              letterSpacing: "-0.03em",
+              fontSize: { xs: "1.35rem", sm: "1.5rem" },
             }}
           >
             Settings

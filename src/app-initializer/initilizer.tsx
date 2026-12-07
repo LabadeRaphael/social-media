@@ -26,7 +26,6 @@ export default function AppInitializer({
   const router = useRouter();
   const pathname = usePathname();
 
-  // Include the actual routes used by your Next.js application.
   const AUTH_PAGES = [
     "/auth/login",
     "/auth/signup",
@@ -42,6 +41,7 @@ export default function AppInitializer({
     "/auth/recover-account",
     "/auth/recover-account-verify",
     "/auth/verify-email",
+    "/auth/verify-email-change",
     "/auth/resend-verification",
   ];
 

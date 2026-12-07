@@ -327,7 +327,7 @@ const verifyEmailChange = async (token: string) => {
   try {
 
     const response = await api.post('/auth/verify-email-change', { token });
-    console.log(response.data);
+    console.log("verify response", response.data);
 
     return response.data
 
