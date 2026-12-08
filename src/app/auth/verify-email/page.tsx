@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -12,8 +11,6 @@ import {
   Alert,
   Box,
   Button,
-  Container,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -22,13 +19,9 @@ import {
 import { useTheme } from "@mui/material/styles";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import AOS from "aos";
-import "aos/dist/aos.css";
 
 import {
-  MailCheck,
   ShieldCheck,
   CircleAlert,
   RefreshCw,
@@ -40,7 +33,9 @@ import {
   useVerifyEmail,
   useResendVerification,
 } from "@/react-query/user-hook";
+
 import VerificationLoader from "@/components/verification-loader";
+import AuthLayout from "@/components/auth/auth-layout";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
 
 // Email validation
@@ -92,20 +87,14 @@ function VerifyEmailContent() {
   const [status, setStatus] =
     useState<VerificationStatus>("checking");
 
-  const [errorMessage, setErrorMessage] =
-    useState("");
-
-  const [resendMessage, setResendMessage] =
-    useState("");
-
-  const [resendSuccess, setResendSuccess] =
-    useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [resendMessage, setResendMessage] = useState("");
+  const [resendSuccess, setResendSuccess] = useState(false);
 
   // Prevent duplicate verification requests in React Strict Mode.
   const processedToken = useRef<string | null>(null);
 
   const isDark = mode === "dark";
-
   const accentColor = theme.palette.primary.main;
 
   const handleVerification = (verificationToken: string) => {
@@ -125,10 +114,6 @@ function VerifyEmailContent() {
       },
     });
   };
-
-  useEffect(() => {
-    AOS.init({ duration: 800, easing: "ease-in-out", once: true });
-  },[]);
 
   useEffect(() => {
     if (!token) {
@@ -169,28 +154,25 @@ function VerifyEmailContent() {
 
       setResendMessage(
         response?.message ||
-        "If an unverified account exists for that email, a verification link will be sent."
+          "If an unverified account exists for that email, a verification link will be sent."
       );
 
       resetForm();
     } catch (error) {
       setResendSuccess(false);
-
-      setResendMessage(
-        getErrorMessage(error)
-      );
+      setResendMessage(getErrorMessage(error));
     }
   };
 
   const isChecking = status === "checking";
   const isVerified = status === "success";
+
   const hasFailed =
     status === "error" || status === "missing";
 
   const getStatusContent = () => {
     if (isChecking) {
       return {
-        // icon: <CircularProgress size={42} thickness={4} />,
         icon: <VerificationLoader />,
         title: "Verifying your email",
         description:
@@ -234,407 +216,265 @@ function VerifyEmailContent() {
       : accentColor;
 
   return (
-    <Container
-      maxWidth="lg"
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        px: { xs: 2, sm: 3, md: 4 },
-        py: { xs: 3, sm: 4 },
-      }}
+    <AuthLayout
+      title={statusContent.title}
+      description={statusContent.description}
+      brandHeading="Secure connections start here."
+      brandDescription="Verifying your email helps protect your Nestfinity account and keeps your conversations connected to you."
     >
-      <Paper
-        data-aos="fade-up"
-        data-aos-duration="800"
-        elevation={3}
-        sx={{
-          borderRadius: { xs: 1, sm: 2 },
-          overflow: "hidden",
-          width: { xs: "100%", sm: "90%", md: "80%", lg: 900 },
-          maxWidth: "100%",
-          backgroundColor: theme.palette.background.paper,
-          boxShadow: "0 4px 20px rgba(0,0,0,0.10)",
-        }}
+      <Stack
+        spacing={2.5}
+        alignItems="center"
+        textAlign="center"
+        width="100%"
       >
+        {/* Status icon */}
         <Box
           sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "5fr 7fr",
-            },
-            minHeight: { md: 530 },
+            width: 88,
+            height: 88,
+            borderRadius: "50%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: statusColor,
+            backgroundColor: isVerified
+              ? isDark
+                ? "rgba(255,194,68,0.12)"
+                : theme.palette.success.light
+              : hasFailed
+                ? theme.palette.error.light
+                : "rgba(255,194,68,0.12)",
           }}
         >
-          {/* Branding section */}
-          <Box
+          {statusContent.icon}
+        </Box>
+
+        {/* Verification loading information */}
+        {isChecking && (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            This should only take a moment...
+          </Typography>
+        )}
+
+        {/* Successful verification */}
+        {isVerified && (
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            onClick={() =>
+              router.replace("/auth/login?reason=email-verified")
+            }
             sx={{
-              backgroundColor: isDark
-                ? theme.palette.text.primary
-                : theme.palette.primary.contrastText,
-              color: isDark
-                ? theme.palette.background.default
-                : theme.palette.background.paper,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              p: { xs: 3, sm: 4, md: 5 },
+              mt: 1,
+              py: 1.3,
+              borderRadius: 2,
+              fontWeight: "bold",
+              textTransform: "none",
             }}
           >
-            <Box>
-              <Image
-                src="/logo.png"
-                alt="Nestfinity logo"
-                width={70}
-                height={70}
-                priority
-                style={{
-                  borderRadius: "50%",
-                }}
-              />
+            Continue to Login
+          </Button>
+        )}
 
-              <Typography
-                variant="h3"
-                fontWeight="bold"
-                sx={{
-                  fontSize: {
-                    xs: "1.5rem",
-                    sm: "1.8rem",
-                    md: "2rem",
-                  },
-                  mt: 2,
-                  mb: 1,
-                }}
-              >
-                Nestfinity
-              </Typography>
-
-              <Typography
-                variant="body1"
-                sx={{
-                  fontSize: {
-                    xs: "0.85rem",
-                    sm: "0.95rem",
-                  },
-                  opacity: 0.85,
-                }}
-              >
-                Secure connections start with
-                a verified email address.
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Verification section */}
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              backgroundColor: isDark
-                ? theme.palette.primary.contrastText
-                : theme.palette.secondary.contrastText,
-
-              p: {
-                xs: 3,
-                sm: 4,
-                md: 5,
-              },
-            }}
+        {/* Failed verification */}
+        {hasFailed && (
+          <Stack
+            spacing={2}
+            width="100%"
+            sx={{ mt: 1 }}
           >
-            <Stack
-              spacing={2.5}
-              alignItems="center"
-              textAlign="center"
+            {status === "error" && (
+              <Button
+                fullWidth
+                variant="contained"
+                onClick={handleRetry}
+                disabled={verifyEmailMutation.isPending}
+                startIcon={<RefreshCw size={17} />}
+                sx={{
+                  py: 1.2,
+                  borderRadius: 2,
+                  fontWeight: "bold",
+                  textTransform: "none",
+                }}
+              >
+                Try verification again
+              </Button>
+            )}
+
+            <Button
+              fullWidth
+              variant="outlined"
+              onClick={() => router.push("/auth/login")}
+              startIcon={<ArrowLeft size={17} />}
+              sx={{
+                py: 1.2,
+                borderColor: accentColor,
+                color: "text.primary",
+                borderRadius: 2,
+                textTransform: "none",
+              }}
             >
-              {/* Status icon */}
-              <Box
-                sx={{
-                  width: 88,
-                  height: 88,
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: statusColor,
-                  backgroundColor: isVerified
-                    ? isDark
-                      ? "rgba(255,194,68,0.12)"
-                      : theme.palette.success.light
-                    : hasFailed
-                      ? theme.palette.error.light
-                      : "rgba(255,194,68,0.12)",
-                }}
+              Back to Login
+            </Button>
+
+            <Box
+              sx={{
+                width: "100%",
+                pt: 2,
+                borderTop: `1px solid ${theme.palette.divider}`,
+              }}
+            >
+              <Typography
+                variant="subtitle1"
+                fontWeight="bold"
+                sx={{ mb: 0.5 }}
               >
-                {statusContent.icon}
-              </Box>
+                Need a new verification link?
+              </Typography>
 
-              <Box>
-                <Typography
-                  variant="h4"
-                  fontWeight="bold"
-                  sx={{
-                    fontSize: {
-                      xs: "1.35rem",
-                      sm: "1.55rem",
-                      md: "1.75rem",
-                    },
-                    mb: 1,
-                  }}
-                >
-                  {statusContent.title}
-                </Typography>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mb: 2 }}
+              >
+                Enter your email address below to request
+                another verification email.
+              </Typography>
 
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{
-                    lineHeight: 1.8,
-                    maxWidth: 420,
-                    mx: "auto",
-                  }}
-                >
-                  {statusContent.description}
-                </Typography>
-              </Box>
-
-              {/* Verification loading information */}
-              {isChecking && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                >
-                  This should only take a moment...
-                </Typography>
-              )}
-
-              {/* Successful verification */}
-              {isVerified && (
-                <Button
-                  fullWidth
-                  variant="contained"
-                  size="large"
-                  onClick={() =>
-                    router.replace("/auth/login?reason=email-verified")
+              {resendMessage && (
+                <Alert
+                  severity={
+                    resendSuccess ? "success" : "error"
                   }
                   sx={{
-                    mt: 1,
-                    py: 1.3,
-                    borderRadius: 2,
-                    fontWeight: "bold",
-                    textTransform: "none",
+                    mb: 2,
+                    textAlign: "left",
+                    ...(isDark && resendSuccess
+                      ? {
+                          backgroundColor:
+                            "rgba(255,194,68,0.12)",
+                          color: accentColor,
+                        }
+                      : {}),
                   }}
                 >
-                  Continue to Login
-                </Button>
+                  {resendMessage}
+                </Alert>
               )}
 
-              {/* Failed verification */}
-              {hasFailed && (
-                <Stack
-                  spacing={2}
-                  width="100%"
-                  sx={{ mt: 1 }}
-                >
-                  {status === "error" && (
-                    <Button
-                      fullWidth
-                      variant="contained"
-                      onClick={handleRetry}
-                      disabled={verifyEmailMutation.isPending}
-                      startIcon={<RefreshCw size={17} />}
-                      sx={{
-                        py: 1.2,
-                        borderRadius: 2,
-                        fontWeight: "bold",
-                        textTransform: "none",
-                      }}
-                    >
-                      Try verification again
-                    </Button>
-                  )}
-
-                  <Button
-                    fullWidth
-                    variant="outlined"
-                    onClick={() =>
-                      router.push("/auth/login")
-                    }
-                    startIcon={<ArrowLeft size={17} />}
-                    sx={{
-                      py: 1.2,
-                      borderRadius: 2,
-                      borderColor: accentColor,
-                      color: "text.primary",
-                      textTransform: "none",
-                    }}
-                  >
-                    Back to Login
-                  </Button>
-
-                  <Box
-                    sx={{
-                      width: "100%",
-                      pt: 2,
-                      borderTop: `1px solid ${theme.palette.divider}`,
-                    }}
-                  >
-                    <Typography
-                      variant="subtitle1"
-                      fontWeight="bold"
-                      sx={{ mb: 0.5 }}
-                    >
-                      Need a new verification link?
-                    </Typography>
-
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                      sx={{ mb: 2 }}
-                    >
-                      Enter your email address below
-                      to request another verification email.
-                    </Typography>
-
-                    {resendMessage && (
-                      <Alert
-                        severity={
-                          resendSuccess ? "success" : "error"
+              <Formik
+                initialValues={{ email: "" }}
+                validationSchema={ResendSchema}
+                onSubmit={async (
+                  values,
+                  { setSubmitting, resetForm }
+                ) => {
+                  try {
+                    await handleResend(
+                      values.email.trim(),
+                      resetForm
+                    );
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+              >
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleBlur,
+                  isSubmitting,
+                  isValid,
+                  dirty,
+                }) => (
+                  <Form>
+                    <Stack spacing={2}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label="Email address"
+                        name="email"
+                        type="email"
+                        value={values.email}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        error={
+                          touched.email &&
+                          Boolean(errors.email)
                         }
-                        sx={{
-                          mb: 2,
-                          textAlign: "left",
-                          ...(isDark && resendSuccess
-                            ? {
-                              backgroundColor:
-                                "rgba(255,194,68,0.12)",
-                              color: accentColor,
-                            }
-                            : {}),
-                        }}
-                      >
-                        {resendMessage}
-                      </Alert>
-                    )}
-
-                    <Formik
-                      initialValues={{ email: "" }}
-                      validationSchema={ResendSchema}
-                      onSubmit={async (
-                        values,
-                        { setSubmitting, resetForm }
-                      ) => {
-                        try {
-                          await handleResend(
-                            values.email.trim(),
-                            resetForm
-                          );
-                        } finally {
-                          setSubmitting(false);
+                        helperText={
+                          touched.email ? errors.email : " "
                         }
-                      }}
-                    >
-                      {({
-                        values,
-                        errors,
-                        touched,
-                        handleChange,
-                        handleBlur,
-                        isSubmitting,
-                        isValid,
-                        dirty,
-                      }) => (
-                        <Form>
-                          <Stack spacing={2}>
-                            <TextField
-                              fullWidth
-                              size="small"
-                              label="Email address"
-                              name="email"
-                              type="email"
-                              value={values.email}
-                              onChange={handleChange}
-                              onBlur={handleBlur}
-                              error={
-                                touched.email &&
-                                Boolean(errors.email)
-                              }
-                              helperText={
-                                touched.email
-                                  ? errors.email
-                                  : " "
-                              }
-                              sx={getAuthTextFieldSx({
-                                theme,
-                                mode,
-                                touched: touched.email,
-                                error: errors.email,
-                              })}
-                              InputProps={{
-                                startAdornment: (
-                                  <Box
-                                    sx={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      mr: 1,
-                                      color: "text.secondary",
-                                    }}
-                                  >
-                                    <Mail size={18} />
-                                  </Box>
-                                ),
-                              }}
-                            />
-
-                            <Button
-                              type="submit"
-                              fullWidth
-                              variant="contained"
-                              disabled={
-                                !isValid ||
-                                !dirty ||
-                                isSubmitting ||
-                                resendVerificationMutation.isPending
-                              }
-                              startIcon={
-                                <RefreshCw size={17} />
-                              }
+                        sx={getAuthTextFieldSx({
+                          theme,
+                          mode,
+                          touched: touched.email,
+                          error: errors.email,
+                        })}
+                        InputProps={{
+                          startAdornment: (
+                            <Box
                               sx={{
-                                py: 1.2,
-                                borderRadius: 2,
-                                fontWeight: "bold",
-                                textTransform: "none",
+                                display: "flex",
+                                alignItems: "center",
+                                mr: 1,
+                                color: "text.secondary",
                               }}
                             >
-                              {isSubmitting ||
-                                resendVerificationMutation.isPending
-                                ? "Sending verification email..."
-                                : "Resend verification email"}
-                            </Button>
-                          </Stack>
-                        </Form>
-                      )}
-                    </Formik>
-                  </Box>
-                </Stack>
-              )}
+                              <Mail size={18} />
+                            </Box>
+                          ),
+                        }}
+                      />
 
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ pt: 1 }}
-              >
-                © {new Date().getFullYear()} Nestfinity.
-                All rights reserved.
-              </Typography>
-            </Stack>
-          </Box>
-        </Box>
-      </Paper>
-    </Container>
+                      <Button
+                        type="submit"
+                        fullWidth
+                        variant="contained"
+                        disabled={
+                          !isValid ||
+                          !dirty ||
+                          isSubmitting ||
+                          resendVerificationMutation.isPending
+                        }
+                        startIcon={<RefreshCw size={17} />}
+                        sx={{
+                          py: 1.2,
+                          borderRadius: 2,
+                          fontWeight: "bold",
+                          textTransform: "none",
+                        }}
+                      >
+                        {isSubmitting ||
+                        resendVerificationMutation.isPending
+                          ? "Sending verification email..."
+                          : "Resend verification email"}
+                      </Button>
+                    </Stack>
+                  </Form>
+                )}
+              </Formik>
+            </Box>
+          </Stack>
+        )}
+
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ pt: 1 }}
+        >
+          © {new Date().getFullYear()} Nestfinity. All rights
+          reserved.
+        </Typography>
+      </Stack>
+    </AuthLayout>
   );
 }
 

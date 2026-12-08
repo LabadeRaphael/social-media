@@ -1,8 +1,8 @@
-
 "use client";
 
 import {
     Suspense,
+    useCallback,
     useEffect,
     useRef,
     useState,
@@ -11,18 +11,12 @@ import {
 import {
     Box,
     Button,
-    Container,
-    Paper,
     Stack,
     Typography,
 } from "@mui/material";
 
 import { useTheme } from "@mui/material/styles";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-
-import AOS from "aos";
-import "aos/dist/aos.css";
 
 import {
     ShieldCheck,
@@ -32,6 +26,7 @@ import {
 } from "lucide-react";
 
 import VerificationLoader from "@/components/verification-loader";
+import AuthLayout from "@/components/auth/auth-layout";
 import { verifyEmailChange } from "@/api/user";
 
 type VerificationStatus =
@@ -63,7 +58,7 @@ const getErrorMessage = (error: unknown): string => {
         : "We couldn't verify your email change. Please try again.";
 };
 
-function VerifyRecoverAccountContent() {
+function VerifyEmailChangeContent() {
     const theme = useTheme();
     const mode = theme.palette.mode;
 
@@ -84,37 +79,29 @@ function VerifyRecoverAccountContent() {
     const isDark = mode === "dark";
     const accentColor = theme.palette.primary.main;
 
-    const handleVerification = async (
-        verificationToken: string
-    ) => {
-        setStatus("checking");
-        setErrorMessage("");
+    const handleVerification = useCallback(
+        async (verificationToken: string) => {
+            setStatus("checking");
+            setErrorMessage("");
 
-        try {
-            const response = await verifyEmailChange(verificationToken);
-            console.log("Verification response:", response.data);
-            console.log("Completed:", response.completed);
-            console.log("Completed type:", typeof response.completed);
-            if (response.completed) {
-                setStatus("success");
-            } else {
-                setStatus("pending");
+            try {
+                const response =
+                    await verifyEmailChange(verificationToken);
+
+                if (response.completed) {
+                    setStatus("success");
+                } else {
+                    setStatus("pending");
+                }
+
+                setErrorMessage(response.message || "");
+            } catch (error) {
+                setErrorMessage(getErrorMessage(error));
+                setStatus("error");
             }
-
-            setErrorMessage(response.message || "");
-        } catch (error) {
-            setErrorMessage(getErrorMessage(error));
-            setStatus("error");
-        }
-    };
-
-    useEffect(() => {
-        AOS.init({
-            duration: 800,
-            easing: "ease-in-out",
-            once: true,
-        });
-    }, []);
+        },
+        []
+    );
 
     useEffect(() => {
         if (!token) {
@@ -129,7 +116,7 @@ function VerifyRecoverAccountContent() {
         processedToken.current = token;
 
         handleVerification(token);
-    }, [token]);
+    }, [token, handleVerification]);
 
     const handleRetry = () => {
         if (!token) return;
@@ -142,6 +129,7 @@ function VerifyRecoverAccountContent() {
     const isChecking = status === "checking";
     const isSuccess = status === "success";
     const isPending = status === "pending";
+
     const hasFailed =
         status === "error" || status === "missing";
 
@@ -201,263 +189,151 @@ function VerifyRecoverAccountContent() {
             : accentColor;
 
     return (
-        <Container
-            maxWidth="lg"
-            sx={{
-                minHeight: "100vh",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                px: { xs: 2, sm: 3, md: 4 },
-                py: { xs: 3, sm: 4 },
-            }}
+        <AuthLayout
+            title={statusContent.title}
+            description={statusContent.description}
+            brandHeading="Your account, your identity."
+            brandDescription="Keeping your email address up to date helps protect your Nestfinity account and ensures you stay connected."
         >
-            <Paper
-                data-aos="fade-up"
-                data-aos-duration="800"
-                elevation={3}
-                sx={{
-                    borderRadius: { xs: 1, sm: 2 },
-                    overflow: "hidden",
-                    width: { xs: "100%", sm: "90%", md: "80%", lg: 900 },
-                    maxWidth: "100%",
-                    backgroundColor: theme.palette.background.paper,
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.10)",
-                }}
+            <Stack
+                spacing={2.5}
+                alignItems="center"
+                textAlign="center"
+                width="100%"
             >
+                {/* Status icon */}
                 <Box
                     sx={{
-                        display: "grid",
-                        gridTemplateColumns: {
-                            xs: "1fr",
-                            md: "5fr 7fr",
-                        },
-                        minHeight: { md: 530 },
+                        width: 88,
+                        height: 88,
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: statusColor,
+                        backgroundColor: isSuccess
+                            ? isDark
+                                ? "rgba(255,194,68,0.12)"
+                                : theme.palette.success.light
+                            : hasFailed
+                                ? theme.palette.error.light
+                                : "rgba(255,194,68,0.12)",
                     }}
                 >
-                    {/* Branding section */}
-                    <Box
-                        sx={{
-                            backgroundColor: isDark
-                                ? theme.palette.text.primary
-                                : theme.palette.primary.contrastText,
-                            color: isDark
-                                ? theme.palette.background.default
-                                : theme.palette.background.paper,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            textAlign: "center",
-                            p: { xs: 3, sm: 4, md: 5 },
-                        }}
-                    >
-                        <Box>
-                            <Image
-                                src="/logo.png"
-                                alt="Nestfinity logo"
-                                width={70}
-                                height={70}
-                                priority
-                                style={{
-                                    borderRadius: "50%",
-                                }}
-                            />
-
-                            <Typography
-                                variant="h3"
-                                fontWeight="bold"
-                                sx={{
-                                    fontSize: {
-                                        xs: "1.5rem",
-                                        sm: "1.8rem",
-                                        md: "2rem",
-                                    },
-                                    mt: 2,
-                                    mb: 1,
-                                }}
-                            >
-                                Nestfinity
-                            </Typography>
-
-                            <Typography
-                                variant="body1"
-                                sx={{
-                                    fontSize: {
-                                        xs: "0.85rem",
-                                        sm: "0.95rem",
-                                    },
-                                    opacity: 0.85,
-                                }}
-                            >
-                                Your account security starts
-                                with a verified email address.
-                            </Typography>
-                        </Box>
-                    </Box>
-
-                    {/* Email change verification section */}
-                    <Box
-                        sx={{
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "center",
-                            backgroundColor: isDark
-                                ? theme.palette.primary.contrastText
-                                : theme.palette.secondary.contrastText,
-                            p: {
-                                xs: 3,
-                                sm: 4,
-                                md: 5,
-                            },
-                        }}
-                    >
-                        <Stack
-                            spacing={2.5}
-                            alignItems="center"
-                            textAlign="center"
-                        >
-                            {/* Status icon */}
-                            <Box
-                                sx={{
-                                    width: 88,
-                                    height: 88,
-                                    borderRadius: "50%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    color: statusColor,
-                                    backgroundColor: isSuccess
-                                        ? isDark
-                                            ? "rgba(255,194,68,0.12)"
-                                            : theme.palette.success.light
-                                        : hasFailed
-                                            ? theme.palette.error.light
-                                            : "rgba(255,194,68,0.12)",
-                                }}
-                            >
-                                {statusContent.icon}
-                            </Box>
-
-                            {/* Status information */}
-                            <Box>
-                                <Typography
-                                    variant="h4"
-                                    fontWeight="bold"
-                                    sx={{
-                                        fontSize: {
-                                            xs: "1.35rem",
-                                            sm: "1.55rem",
-                                            md: "1.75rem",
-                                        },
-                                        mb: 1,
-                                    }}
-                                >
-                                    {statusContent.title}
-                                </Typography>
-
-                                <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{
-                                        lineHeight: 1.8,
-                                        maxWidth: 420,
-                                        mx: "auto",
-                                    }}
-                                >
-                                    {statusContent.description}
-                                </Typography>
-                            </Box>
-
-                            {/* Loading information */}
-                            {isChecking && (
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                >
-                                    This should only take a moment...
-                                </Typography>
-                            )}
-
-                            {/* Successful verification */}
-                            {status === "success" && (
-                                <Button
-                                    fullWidth
-                                    variant="contained"
-                                    size="large"
-                                    onClick={() =>
-                                        router.replace("/auth/login?reason=email-changed")
-                                    }
-                                    sx={{
-                                        mt: 1,
-                                        py: 1.3,
-                                        borderRadius: 2,
-                                        fontWeight: "bold",
-                                        textTransform: "none",
-                                    }}
-                                >
-                                    Continue to Login
-                                </Button>
-                            )}
-
-                            {/* Failed verification */}
-                            {hasFailed && (
-                                <Stack
-                                    spacing={2}
-                                    width="100%"
-                                    sx={{ mt: 1 }}
-                                >
-                                    {status === "error" && token && (
-                                        <Button
-                                            fullWidth
-                                            variant="contained"
-                                            onClick={handleRetry}
-                                            disabled={isChecking}
-                                            startIcon={<RefreshCw size={17} />}
-                                            sx={{
-                                                py: 1.2,
-                                                borderRadius: 2,
-                                                fontWeight: "bold",
-                                                textTransform: "none",
-                                            }}
-                                        >
-                                            Try verification again
-                                        </Button>
-                                    )}
-
-                                    <Button
-                                        fullWidth
-                                        variant="outlined"
-                                        onClick={() =>
-                                            router.push("/dashboard/chats?setActiveView=settings")
-                                        }
-                                        startIcon={<ArrowLeft size={17} />}
-                                        sx={{
-                                            py: 1.2,
-                                            borderRadius: 2,
-                                            borderColor: accentColor,
-                                            color: "text.primary",
-                                            textTransform: "none",
-                                        }}
-                                    >
-                                        Back to Account Settings
-                                    </Button>
-                                </Stack>
-                            )}
-
-                            {/* Footer */}
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{ pt: 1 }}
-                            >
-                                © {new Date().getFullYear()} Nestfinity.
-                                All rights reserved.
-                            </Typography>
-                        </Stack>
-                    </Box>
+                    {statusContent.icon}
                 </Box>
-            </Paper>
-        </Container>
+
+                {/* Loading information */}
+                {isChecking && (
+                    <Typography
+                        variant="caption"
+                        color="text.secondary"
+                    >
+                        This should only take a moment...
+                    </Typography>
+                )}
+
+                {/* Successful verification */}
+                {isSuccess && (
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        size="large"
+                        onClick={() =>
+                            router.replace(
+                                "/auth/login?reason=email-changed"
+                            )
+                        }
+                        sx={{
+                            mt: 1,
+                            py: 1.3,
+                            borderRadius: 2,
+                            fontWeight: "bold",
+                            textTransform: "none",
+                        }}
+                    >
+                        Continue to Login
+                    </Button>
+                )}
+
+                {/* Pending confirmation */}
+                {isPending && (
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{
+                            maxWidth: 420,
+                            lineHeight: 1.7,
+                        }}
+                    >
+                        Please check your other email inbox and
+                        complete the remaining confirmation to
+                        finish updating your account email.
+                    </Typography>
+                )}
+
+                {/* Failed verification */}
+                {hasFailed && (
+                    <Stack
+                        spacing={2}
+                        width="100%"
+                        sx={{ mt: 1 }}
+                    >
+                        {status === "error" && token && (
+                            <Button
+                                fullWidth
+                                variant="contained"
+                                onClick={handleRetry}
+                                disabled={isChecking}
+                                startIcon={
+                                    <RefreshCw size={17} />
+                                }
+                                sx={{
+                                    py: 1.2,
+                                    borderRadius: 2,
+                                    fontWeight: "bold",
+                                    textTransform: "none",
+                                }}
+                            >
+                                Try verification again
+                            </Button>
+                        )}
+
+                        <Button
+                            fullWidth
+                            variant="outlined"
+                            onClick={() =>
+                                router.replace(
+                                    "/dashboard/chats?setActiveView=settings"
+                                )
+                            }
+                            startIcon={
+                                <ArrowLeft size={17} />
+                            }
+                            sx={{
+                                py: 1.2,
+                                borderRadius: 2,
+                                borderColor: accentColor,
+                                color: "text.primary",
+                                textTransform: "none",
+                            }}
+                        >
+                            Back to Account Settings
+                        </Button>
+                    </Stack>
+                )}
+
+                {/* Footer */}
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ pt: 1 }}
+                >
+                    © {new Date().getFullYear()} Nestfinity.
+                    All rights reserved.
+                </Typography>
+            </Stack>
+        </AuthLayout>
     );
 }
 
@@ -479,10 +355,11 @@ function VerificationFallback() {
     );
 }
 
-export default function VerifyRecoverAccountPage() {
+export default function VerifyEmailChangePage() {
     return (
         <Suspense fallback={<VerificationFallback />}>
-            <VerifyRecoverAccountContent />
+            <VerifyEmailChangeContent />
         </Suspense>
     );
 }
+

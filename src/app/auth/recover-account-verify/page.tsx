@@ -1,28 +1,27 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Box,
   Button,
-  Container,
-  Paper,
   Stack,
   Typography,
+  useTheme,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import Grid from "@mui/material/GridLegacy";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-// import "aos";
-// import "aos/dist/aos.css";
-// import "aos/dist/aos.css";
-import AOS from "aos";
-import "aos/dist/aos.css";
 import {
   ShieldCheck,
   CircleAlert,
   ArrowLeft,
 } from "lucide-react";
+
+import AuthLayout from "@/components/auth/auth-layout";
 import { useVerifyRecoverAccount } from "@/react-query/user-hook";
 import VerificationLoader from "@/components/verification-loader";
 
@@ -44,15 +43,12 @@ const getErrorMessage = (error: any) => {
 };
 
 function VerificationFallback() {
-  const theme = useTheme();
-
   return (
     <Box
       minHeight="100vh"
       display="flex"
       alignItems="center"
       justifyContent="center"
-      bgcolor={theme.palette.background.default}
     >
       <VerificationLoader />
     </Box>
@@ -60,14 +56,17 @@ function VerificationFallback() {
 }
 
 function VerifyRecoverAccountContent() {
+  const router = useRouter();
   const theme = useTheme();
   const mode = theme.palette.mode;
-  const router = useRouter();
+
+  const isDark = mode === "dark";
+  const accentColor = theme.palette.primary.main;
   const searchParams = useSearchParams();
 
   const token = searchParams.get("token");
 
-  const verifyMutation = useVerifyRecoverAccount();
+  const { mutateAsync } = useVerifyRecoverAccount();
 
   const [status, setStatus] =
     useState<VerificationStatus>("checking");
@@ -75,11 +74,8 @@ function VerifyRecoverAccountContent() {
   const [errorMessage, setErrorMessage] = useState("");
 
   const processedToken = useRef<string | null>(null);
-  useEffect(() => {
-    AOS.init({ duration: 800, easing: "ease-in-out", once: true });
-  },[]);
 
-  useEffect(() => {
+  const handleVerification = useCallback(async () => {
     if (!token) {
       setStatus("missing");
       return;
@@ -89,30 +85,30 @@ function VerifyRecoverAccountContent() {
 
     processedToken.current = token;
 
-    const verify = async () => {
-      setStatus("checking");
-      setErrorMessage("");
+    setStatus("checking");
+    setErrorMessage("");
 
-      try {
-        const response = await verifyMutation.mutateAsync(token);
+    try {
+      const response = await mutateAsync(token);
 
-        if (response?.status === false) {
-          setErrorMessage(
-            response.message || "Unable to verify your recovery link."
-          );
-          setStatus("error");
-          return;
-        }
-
-        setStatus("success");
-      } catch (error) {
-        setErrorMessage(getErrorMessage(error));
+      if (response?.status === false) {
+        setErrorMessage(
+          response.message || "Unable to verify your recovery link."
+        );
         setStatus("error");
+        return;
       }
-    };
 
-    void verify();
-  }, [token, verifyMutation.mutateAsync]);
+      setStatus("success");
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+      setStatus("error");
+    }
+  }, [token, mutateAsync]);
+
+  useEffect(() => {
+    void handleVerification();
+  }, [handleVerification]);
 
   useEffect(() => {
     if (status !== "success") return;
@@ -127,6 +123,14 @@ function VerifyRecoverAccountContent() {
   const isChecking = status === "checking";
   const isSuccess = status === "success";
   const hasFailed = status === "error" || status === "missing";
+
+  const statusColor = isSuccess
+    ? isDark
+      ? accentColor
+      : theme.palette.success.main
+    : hasFailed
+      ? theme.palette.error.main
+      : accentColor;
 
   const title = isChecking
     ? "Verifying your recovery link"
@@ -147,171 +151,99 @@ function VerifyRecoverAccountContent() {
   const StatusIcon = isSuccess ? ShieldCheck : CircleAlert;
 
   return (
-    <Container
-      maxWidth="lg"
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        px: { xs: 2, sm: 3, md: 4 },
-      }}
+    <AuthLayout
+      title="Account Recovery"
+      description="Complete your account recovery securely."
+      brandHeading="Welcome back to Nestfinity."
+      brandDescription="Your account and conversations are ready for you. Reconnect with the people who matter."
     >
-      <Paper
-        data-aos="fade-up"
-        data-aos-duration="80"
-        elevation={3}
-        sx={{
-          borderRadius: 3,
-          overflow: "hidden",
-          width: { xs: "100%", sm: "90%", md: "80%", lg: 900 },
-          background:
-            mode === "light"
-              ? "rgba(255,255,255,0.95)"
-              : "rgba(18,18,18,0.95)",
-        }}
+      <Stack
+        spacing={2}
+        alignItems="center"
+        textAlign="center"
+        width="100%"
+        maxWidth={380}
+        mx="auto"
       >
-        <Grid container>
-          {/* LEFT SIDE */}
-          <Grid
-            item
-            xs={12}
-            md={5}
-            lg={6}
+        {isChecking ? (
+          <VerificationLoader />
+        ) : (
+          <Box
             sx={{
-              backgroundColor:
-                mode === "light"
-                  ? theme.palette.primary.contrastText
-                  : theme.palette.secondary.contrastText,
-              color:
-                mode === "light"
-                  ? theme.palette.background.paper
-                  : theme.palette.background.default,
+              width: 88,
+              height: 88,
+              borderRadius: "50%",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              p: 4,
-              textAlign: "center",
+              color: statusColor,
+              backgroundColor: isSuccess
+                ? isDark
+                  ? "rgba(255,194,68,0.12)"
+                  : theme.palette.success.light
+                : hasFailed
+                  ? theme.palette.error.light
+                  : "rgba(255,194,68,0.12)",
             }}
           >
-            <Box>
-              <Image
-                src="/logo.png"
-                alt="Nestfinity logo"
-                height={70}
-                width={70}
-                style={{ borderRadius: "50%" }}
-              />
+            <StatusIcon size={48} />
+          </Box>
+        )}
 
-              <Typography variant="h4" fontWeight="bold" mt={1}>
-                Nestfinity
-              </Typography>
+        <Typography variant="h5" fontWeight={700}>
+          {title}
+        </Typography>
 
-              <Typography variant="body2" mt={1}>
-                Secure account recovery
-              </Typography>
-            </Box>
-          </Grid>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ lineHeight: 1.7 }}
+        >
+          {description}
+        </Typography>
 
-          {/* RIGHT SIDE */}
-          <Grid
-            item
-            xs={12}
-            md={7}
-            lg={6}
-            sx={{
-              p: { xs: 3, sm: 4 },
-              minHeight: 380,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              textAlign: "center",
-            }}
-          >
-            <Stack spacing={2} alignItems="center" maxWidth={380}>
-              {isChecking ? (
-                <VerificationLoader />
+        {isChecking && (
+          <Typography variant="caption" color="text.secondary">
+            This may take a moment...
+          </Typography>
+        )}
 
-              ) : (
-                <Box
-                  sx={{
-                    width: 76,
-                    height: 76,
-                    borderRadius: "50%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: isSuccess
-                      ? theme.palette.primary.main
-                      : theme.palette.error.main,
-                    backgroundColor: isSuccess
-                      ? mode === "light"
-                        ? "rgba(255,194,68,0.15)"
-                        : "rgba(255,194,68,0.12)"
-                      : theme.palette.action.hover,
-                  }}
-                >
-                  <StatusIcon size={38} />
-                </Box>
-              )}
+        {isSuccess && (
+          <Typography variant="body2" color="text.secondary">
+            Redirecting you to login in 2 seconds...
+          </Typography>
+        )}
 
-              <Typography variant="h5" fontWeight="bold">
-                {title}
-              </Typography>
+        {hasFailed && (
+          <>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ lineHeight: 1.7 }}
+            >
+              Please request a new account recovery link if your
+              current link has expired.
+            </Typography>
 
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ lineHeight: 1.7 }}
-              >
-                {description}
-              </Typography>
-
-              {isChecking && (
-                <Typography variant="caption" color="text.secondary">
-                  This may take a moment...
-                </Typography>
-              )}
-
-              {isSuccess && (
-                <Typography variant="body2" color="text.secondary">
-                  Redirecting you to login in 2 seconds...
-                </Typography>
-              )}
-
-              {hasFailed && (
-                <>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                  >
-                    Please request a new account recovery link if
-                    your current link has expired.
-                  </Typography>
-
-                  <Button
-                    variant="contained"
-                    startIcon={<ArrowLeft size={18} />}
-                    onClick={() => router.replace("/auth/login")}
-                    sx={{
-                      mt: 1,
-                      py: 1.2,
-                      px: 3,
-                      borderRadius: 2,
-                      textTransform: "none",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Back to login
-                  </Button>
-                </>
-              )}
-            </Stack>
-          </Grid>
-        </Grid>
-      </Paper>
-    </Container>
+            <Button
+              variant="contained"
+              startIcon={<ArrowLeft size={18} />}
+              onClick={() => router.replace("/auth/login")}
+              sx={{
+                mt: 1,
+                py: 1.2,
+                px: 3,
+                borderRadius: 2,
+                textTransform: "none",
+                fontWeight: 600,
+              }}
+            >
+              Back to login
+            </Button>
+          </>
+        )}
+      </Stack>
+    </AuthLayout>
   );
 }
 
