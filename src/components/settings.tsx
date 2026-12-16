@@ -78,7 +78,8 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
 
   const theme = useTheme();
   const mode = theme.palette.mode;
-  const { data: currentUser } = useCurrentUser();
+  // const { data: currentUser } = useCurrentUser();
+  const { data: currentUser, refetch: refetchCurrentUser} = useCurrentUser();
   const [userName, setUserName] = useState(currentUser?.userName || "");
   const [email, setEmail] = useState(currentUser?.email || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -224,9 +225,8 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
       setOpenEmailModal(true);
       return;
     }
-
-    window.location.href =
-      `${process.env.NEXT_PUBLIC_BASE_URL}/auth/google/reauthenticate?intent=change-email`;
+    handleGoogleReauthentication("change-email");
+    
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -266,7 +266,19 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     if (!validatePasswords()) return;
     setSaveChangesModal(!saveChangesModal)
   }
+  const handleGoogleReauthentication = async (
+    intent: "delete-account" | "change-email" | "set-password",
+  ) => {
+    try {
+      await refetchCurrentUser({ throwOnError: true });
 
+      window.location.href =
+        `${process.env.NEXT_PUBLIC_BASE_URL}/auth/google/reauthenticate?intent=${intent}`;
+    } catch {
+      // Do not continue to Google reauthentication.
+      // The Axios interceptor handles failed session restoration.
+    }
+  };
   const { mutateAsync: updateUserMutation } = useUpdateUser();
   const handleUpdate = async (): Promise<boolean> => {
     if (isUpdate || !hasProfileChanges) return false;
@@ -281,9 +293,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     // Google-only accounts must verify their Google identity
     // before setting their first password.
     if (!currentUser?.hasPassword && password && !googlePasswordVerified) {
-      window.location.href =
-        `${process.env.NEXT_PUBLIC_BASE_URL}/auth/google/reauthenticate?intent=set-password`;
-
+      handleGoogleReauthentication("set-password");
       return false;
     }
 
@@ -1114,13 +1124,11 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
               variant="outlined"
               color="error"
               startIcon={<Trash2 size={17} />}
-              // onClick={handleShowDeleteModal}
               onClick={() => {
                 if (currentUser?.hasPassword) {
                   handleShowDeleteModal();
                 } else {
-                  window.location.href =
-                    `${process.env.NEXT_PUBLIC_BASE_URL}/auth/google/reauthenticate`;
+                  handleGoogleReauthentication("delete-account");
                 }
               }}
               sx={{

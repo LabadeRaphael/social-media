@@ -286,11 +286,12 @@ const deleteAccount = async (password: string) => {
   try {
 
     const response = await api.delete('/users/delete-account', { data: { password } });
-    console.log(response.data);
+    console.log("the response", response.data);
 
     return response.data
 
   } catch (error: any) {
+    
     throw error.response?.data || error;
   }
 

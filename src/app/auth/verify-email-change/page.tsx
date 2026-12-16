@@ -304,7 +304,7 @@ function VerifyEmailChangeContent() {
                             variant="outlined"
                             onClick={() =>
                                 router.replace(
-                                    "/dashboard/chats?setActiveView=settings"
+                                    "/auth/login"
                                 )
                             }
                             startIcon={
@@ -318,7 +318,7 @@ function VerifyEmailChangeContent() {
                                 textTransform: "none",
                             }}
                         >
-                            Back to Account Settings
+                            Back to Login
                         </Button>
                     </Stack>
                 )}

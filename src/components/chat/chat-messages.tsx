@@ -14,7 +14,6 @@ import {
 import MessageBubble from "../message-bubble";
 
 import { Message } from "@/types/messages";
-import { url } from "inspector";
 
 interface ChatMessagesProps {
   messages: Message[];

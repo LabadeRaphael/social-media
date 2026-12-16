@@ -238,7 +238,7 @@ function VerifyRecoverAccountContent() {
                 fontWeight: 600,
               }}
             >
-              Back to login
+              Back to Login
             </Button>
           </>
         )}

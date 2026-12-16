@@ -71,7 +71,7 @@ api.interceptors.response.use(
           typeof window !== "undefined"
         ) {
           console.log("reaching here");
-          window.location.replace("/auth/login");
+          window.location.replace("/auth/login?error=session_expired");
         }
 
         return Promise.reject(refreshError);

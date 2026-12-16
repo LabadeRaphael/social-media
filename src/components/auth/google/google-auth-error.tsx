@@ -9,6 +9,9 @@ const googleErrorMessages: Record<
   string,
   { message: string }
 > = {
+  session_expired: {
+    message: "Your session has expired. Please sign in again to continue.",
+  },
   google_access_denied: {
     message:
       "You cancelled Google sign-in. You can try again whenever you're ready.",
