@@ -10,6 +10,8 @@ import {
   Mail,
   Camera,
   Palette,
+  Link2,
+  CheckCircle2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -18,7 +20,7 @@ import { useCurrentUser } from "@/react-query/query-hooks";
 import { useLogout, useUpdateUser } from "@/react-query/user-hook";
 import toast from "react-hot-toast";
 import { useFormik } from "formik";
-import { deleteAccount, requestEmailChange } from "@/api/user";
+import { deleteAccount, requestEmailChange, requestGoogleAccountLink } from "@/api/user";
 import DynamicModal from "./dynamic-modal";
 import { Avatar, Box, Button, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Typography, useTheme } from "@mui/material";
 import { getAuthTextFieldSx } from "@/utils/textFieldStyles";
@@ -41,6 +43,7 @@ const getChangeEmailSchema = (hasPassword: boolean) =>
         .min(6, "Password must be at least 6 characters")
       : Yup.string().notRequired(),
   });
+
 const ChangePasswordSchema = Yup.object({
   password: Yup.string().test(
     "password-length",
@@ -60,6 +63,7 @@ const ChangePasswordSchema = Yup.object({
     }
   ),
 });
+
 const getSaveAuthPasswordSchema = (hasPassword: boolean) =>
   Yup.object({
     saveAuthPassword: hasPassword
@@ -74,12 +78,19 @@ const ReAuthPasswordSchema = Yup.object({
     .required("Current password is required")
     .min(6, "Password must be at least 6 characters"),
 });
+
+const GoogleLinkSchema = Yup.object({
+  password: Yup.string()
+    .required("Current password is required")
+    .min(6, "Password must be at least 6 characters"),
+});
+
 export default function SettingsPage({ setActiveView }: SettingProp) {
 
   const theme = useTheme();
   const mode = theme.palette.mode;
   // const { data: currentUser } = useCurrentUser();
-  const { data: currentUser, refetch: refetchCurrentUser} = useCurrentUser();
+  const { data: currentUser, refetch: refetchCurrentUser } = useCurrentUser();
   const [userName, setUserName] = useState(currentUser?.userName || "");
   const [email, setEmail] = useState(currentUser?.email || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -93,7 +104,8 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
   const [showEmailAuthPassword, setShowEmailAuthPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isUpdate, setIsupdate] = useState(false);
-  const [isLogout, setIsLogout] = useState(false);
+  const [openGoogleLinkModal, setOpenGoogleLinkModal] = useState(false);
+  const [showGoogleLinkPassword, setShowGoogleLinkPassword] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [saveChangesModal, setSaveChangesModal] = useState(false);
@@ -138,6 +150,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
+
   const formik = useFormik({
     initialValues: {
       newEmail: "",
@@ -203,6 +216,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
       savePasswordFormik.resetForm();
     },
   });
+
   const delPasswordFormik = useFormik({
     initialValues: {
       reAuthPassword: "",
@@ -220,13 +234,50 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     },
   });
 
+  const googleLinkFormik = useFormik({
+    initialValues: {
+      password: "",
+    },
+    validationSchema: GoogleLinkSchema,
+    validateOnChange: true,
+    validateOnBlur: true,
+
+    onSubmit: async (values) => {
+      try {
+        await requestGoogleAccountLink(values.password);
+
+        toast.success("Password verified. Continue with Google.");
+
+        setOpenGoogleLinkModal(false);
+        googleLinkFormik.resetForm();
+
+        await handleGoogleReauthentication("link-google");
+      } catch (error: any) {
+        toast.error(
+          error?.message || "Unable to verify your password."
+        );
+      }
+    },
+  });
+
+  const handleConnectGoogle = () => {
+    if (currentUser?.isGoogleLinked) return;
+
+    if (currentUser?.hasPassword) {
+      setOpenGoogleLinkModal(true);
+      return;
+    }
+
+    handleGoogleReauthentication("link-google");
+  };
+
   const handleOpenEmailModal = () => {
     if (currentUser?.hasPassword) {
       setOpenEmailModal(true);
       return;
     }
     handleGoogleReauthentication("change-email");
-    
+
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -267,7 +318,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     setSaveChangesModal(!saveChangesModal)
   }
   const handleGoogleReauthentication = async (
-    intent: "delete-account" | "change-email" | "set-password",
+    intent: "delete-account" | "change-email" | "set-password" | "link-google",
   ) => {
     try {
       await refetchCurrentUser({ throwOnError: true });
@@ -767,6 +818,79 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
         </Stack>
 
         <Divider sx={{ mb: 3, borderColor: "divider" }} />
+        {/* Connected Accounts */}
+        <Box>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            justifyContent="space-between"
+            gap={2}
+          >
+            <Stack direction="row" alignItems="center" spacing={1.5}>
+              <Box
+                sx={{
+                  width: 42,
+                  height: 42,
+                  display: "grid",
+                  placeItems: "center",
+                  borderRadius: 2.5,
+                  bgcolor: "action.hover",
+                }}
+              >
+                <Link2 size={20} />
+              </Box>
+
+              <Box>
+                <Typography variant="subtitle1" fontWeight={700}>
+                  Google account
+                </Typography>
+
+                <Typography variant="body2" color="text.secondary">
+                  {currentUser?.isGoogleLinked
+                    ? "Your Google account is connected to Nestfinity."
+                    : "Connect Google for another secure way to sign in."}
+                </Typography>
+              </Box>
+            </Stack>
+
+            {currentUser?.isGoogleLinked ? (
+              <Button
+                variant="outlined"
+                color="success"
+                startIcon={<CheckCircle2 size={17} />}
+                disabled
+                sx={{
+                  borderRadius: 2.5,
+                  textTransform: "none",
+                  fontWeight: 650,
+                }}
+              >
+                Connected
+              </Button>
+            ) : (
+              <Button
+                variant="outlined"
+                onClick={handleConnectGoogle}
+                startIcon={<Link2 size={17} />}
+                sx={{
+                  borderRadius: 2.5,
+                  textTransform: "none",
+                  fontWeight: 650,
+                  borderColor: "divider",
+                  color: "text.primary",
+                  "&:hover": {
+                    borderColor: "primary.main",
+                    bgcolor: "action.hover",
+                  },
+                }}
+              >
+                Connect Google
+              </Button>
+            )}
+          </Stack>
+        </Box>
+
+        <Divider sx={{ my: 3, borderColor: "divider" }} />
 
         <Stack spacing={2.5}>
           <Box>
@@ -992,9 +1116,78 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                 ),
               }}
             />
-
           )}
+        </DynamicModal>
 
+        <DynamicModal
+          open={openGoogleLinkModal}
+          title="Connect your Google account"
+          description="Enter your current password to verify your identity before connecting Google."
+          confirmText={
+            googleLinkFormik.isSubmitting
+              ? "Verifying..."
+              : "Continue"
+          }
+          confirmColor="primary"
+          onConfirm={googleLinkFormik.handleSubmit}
+          disabled={
+            !googleLinkFormik.isValid ||
+            googleLinkFormik.isSubmitting
+          }
+          onClose={() => {
+            setOpenGoogleLinkModal(false);
+            googleLinkFormik.resetForm();
+          }}
+        >
+          <TextField
+            label="Current password"
+            name="password"
+            type={showGoogleLinkPassword ? "text" : "password"}
+            value={googleLinkFormik.values.password}
+            onChange={googleLinkFormik.handleChange}
+            onBlur={googleLinkFormik.handleBlur}
+            error={
+              googleLinkFormik.touched.password &&
+              Boolean(googleLinkFormik.errors.password)
+            }
+            helperText={
+              googleLinkFormik.touched.password
+                ? googleLinkFormik.errors.password || " "
+                : " "
+            }
+            fullWidth
+            size="small"
+            autoFocus
+            sx={getAuthTextFieldSx({
+              theme,
+              mode,
+              touched: googleLinkFormik.touched.password,
+              error: googleLinkFormik.errors.password,
+            })}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label={
+                      showGoogleLinkPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    onClick={() =>
+                      setShowGoogleLinkPassword((prev) => !prev)
+                    }
+                    edge="end"
+                  >
+                    {showGoogleLinkPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
         </DynamicModal>
       </Paper>
 

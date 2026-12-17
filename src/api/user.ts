@@ -60,11 +60,11 @@ const loginUser = async (values: LoginPayload) => {
 };
 const recoverAccount = async (email: string) => {
   try {
-    const response= await api.post("/auth/recover-account", {
+    const response = await api.post("/auth/recover-account", {
       email,
     });
     console.log(response);
-    
+
     return response.data;
   } catch (error: any) {
     throw error.response?.data || error;
@@ -291,7 +291,7 @@ const deleteAccount = async (password: string) => {
     return response.data
 
   } catch (error: any) {
-    
+
     throw error.response?.data || error;
   }
 
@@ -364,9 +364,21 @@ const resendVerification = async (email: string) => {
   }
 };
 
+const requestGoogleAccountLink = async (password: string) => {
+  try {
+    const response = await api.post("/auth/google/link/request", {
+      password,
+    });
+
+    return response.data;
+  } catch (error: any) {
+    throw error.response?.data || error;
+  }
+};
+
 export {
-  getCurrentUser, signupUser, loginUser, 
-  recoverAccount,getAllUsers,
+  getCurrentUser, signupUser, loginUser,
+  recoverAccount, getAllUsers,
   getAllConversations, createNewConversations,
   sendMessage, resetUnreadCount,
   getMessages, loadOlderMessages,
@@ -377,5 +389,5 @@ export {
   logOut, deleteAccount,
   requestEmailChange, verifyRecoverAccount,
   verifyEmailChange, verifyEmail, resendVerification,
-  getUserToken, searchConversationMessages
+  getUserToken, searchConversationMessages, requestGoogleAccountLink
 }
