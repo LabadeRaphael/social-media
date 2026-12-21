@@ -9,8 +9,11 @@ const googleDeleteErrorMessages: Record<string, string> = {
   google_account_not_linked:
     'The selected Google account is not linked to your Nestfinity account. Please try again with the Google account you originally connected.',
 
+  google_link_verification_failed:
+    "Your Google linking verification has expired. Please reconnect your Google account to continue.",
+
   google_session_invalid:
-    "Your Nestfinity session has expired. Please sign in again.",
+    "Your session has expired. Please sign in again.",
 
   google_session_mismatch:
     'Your account verification session does not match. Please restart the verification process.',
