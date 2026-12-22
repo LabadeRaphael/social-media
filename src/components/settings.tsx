@@ -110,6 +110,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [saveChangesModal, setSaveChangesModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleReauthLoading, setGoogleReauthLoading] = useState(false);
   const [openEmailModal, setOpenEmailModal] = useState(false)
   const [googlePasswordVerified, setGooglePasswordVerified] = useState(false);
   const hasProfileChanges =
@@ -321,6 +322,11 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     intent: "delete-account" | "change-email" | "set-password" | "link-google",
   ) => {
     try {
+
+      if (googleReauthLoading) return;
+
+      setGoogleReauthLoading(true);
+
       await refetchCurrentUser({ throwOnError: true });
 
       window.location.href =
@@ -328,6 +334,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     } catch {
       // Do not continue to Google reauthentication.
       // The Axios interceptor handles failed session restoration.
+      setGoogleReauthLoading(false);
     }
   };
   const { mutateAsync: updateUserMutation } = useUpdateUser();
@@ -628,13 +635,14 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                   size="small"
                   startIcon={<Mail size={15} />}
                   onClick={handleOpenEmailModal}
+                  disabled={googleReauthLoading}
                   sx={{
                     flexShrink: 0,
                     textTransform: "none",
                     fontWeight: 700,
                   }}
                 >
-                  Change email
+                  {googleReauthLoading ? "Please wait..." : "Change email"}
                 </Button>
               </Stack>
             </Box>
@@ -647,7 +655,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
           title="Change email address"
           description="Enter your new email address. A verification link will be sent to confirm the change."
           confirmColor="primary"
-          confirmText="Send link"
+          confirmText={formik.isSubmitting ? "Please wait..." : "Send link"}
           onClose={() => setOpenEmailModal(false)}
           onConfirm={formik.handleSubmit}
           disabled={!formik.isValid || formik.isSubmitting}
@@ -863,6 +871,14 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                   borderRadius: 2.5,
                   textTransform: "none",
                   fontWeight: 650,
+                  "&.Mui-disabled": {
+                    color: "success.main",
+                    borderColor: "success.main",
+                    opacity: 1,
+                  },
+                  "&.Mui-disabled .MuiButton-startIcon": {
+                    color: "success.main",
+                  },
                 }}
               >
                 Connected
@@ -871,6 +887,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
               <Button
                 variant="outlined"
                 onClick={handleConnectGoogle}
+                disabled={googleReauthLoading}
                 startIcon={<Link2 size={17} />}
                 sx={{
                   borderRadius: 2.5,
@@ -884,7 +901,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                   },
                 }}
               >
-                Connect Google
+                {googleReauthLoading ? "Please wait..." : "Connect Google"}
               </Button>
             )}
           </Stack>
@@ -1043,7 +1060,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                 "&:hover": { boxShadow: 1 },
               }}
             >
-              {isUpdate ? "Saving..." : "Save changes"}
+              {isUpdate ? "Please wait..." : "Save changes"}
             </Button>
           </Box>
         </Stack>
@@ -1058,10 +1075,10 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
               ? "Enter your current password to confirm these account changes."
               : "Confirm your account changes."
           }
-          confirmText={isUpdate ? "Saving..." : "Confirm changes"}
+          confirmText={isUpdate || savePasswordFormik.isSubmitting ? "Please wait..." : "Confirm changes"}
           confirmColor="primary"
           onConfirm={savePasswordFormik.handleSubmit}
-          disabled={!savePasswordFormik.isValid || savePasswordFormik.isSubmitting}
+          disabled={!savePasswordFormik.isValid || savePasswordFormik.isSubmitting || isUpdate}
           onClose={() => {
             setSaveChangesModal(false);
             setPassword("");
@@ -1189,10 +1206,10 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
             }}
           />
         </DynamicModal>
-      </Paper>
+      </Paper >
 
       {/* ACCOUNT MANAGEMENT SECTION */}
-      <Paper
+      <Paper Paper
         elevation={0}
         sx={{
           p: { xs: 2, sm: 3, md: 3.5 },
@@ -1200,7 +1217,8 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
           bgcolor: "background.paper",
           border: "1px solid",
           borderColor: "divider",
-        }}
+        }
+        }
       >
         <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
           <Box
@@ -1317,6 +1335,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
               variant="outlined"
               color="error"
               startIcon={<Trash2 size={17} />}
+              disabled={googleReauthLoading}
               onClick={() => {
                 if (currentUser?.hasPassword) {
                   handleShowDeleteModal();
@@ -1335,7 +1354,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
 
               }}
             >
-              Delete account
+              {googleReauthLoading ? "Please wait..." : "Delete account"}
             </Button>
           </Stack>
         </Box>
@@ -1350,10 +1369,11 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
           open={showDeleteModal}
           title="Delete your account?"
           description="Your account will be deactivated. Enter your password to confirm this action."
-          confirmText={loading ? "Deleting..." : "Delete account"}
+          confirmText={loading || delPasswordFormik.isSubmitting
+            ? "Please wait..." : "Delete account"}
           confirmColor="error"
           onConfirm={delPasswordFormik.handleSubmit}
-          disabled={!delPasswordFormik.isValid || delPasswordFormik.isSubmitting}
+          disabled={!delPasswordFormik.isValid || delPasswordFormik.isSubmitting || loading}
           onClose={() => {
             setShowDeleteModal(false);
             setReAuthPassword("");
@@ -1418,8 +1438,8 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
             }}
           />
         </DynamicModal>
-      </Paper>
-    </Box>
+      </Paper >
+    </Box >
   );
 
 }

@@ -70,7 +70,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
 
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
-const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const dispatch = useDispatch();
 
   const selectedChat = useSelector(
@@ -1296,10 +1296,15 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
                   setShowLogoutModal(true);
                 }}
                 sx={{
-                  color: "error.main",
+                  // color: "error.main",
+                  // "& .MuiListItemIcon-root": {
+                  //   color: "error.main",
+                  // },
+                  color: theme.palette.mode === "dark" ? "error.light": "error.main",
                   "& .MuiListItemIcon-root": {
-                    color: "error.main",
+                    color: theme.palette.mode === "dark" ? "error.light": "error.main",
                   },
+                  // backgroundColor: theme.palette.mode === "dark" && "error.light"
                 }}
               >
                 <ListItemIcon>
@@ -1309,10 +1314,10 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
                 <ListItemText>Log out</ListItemText>
               </MenuItem>
             </Menu>
-              <LogoutConfirmation
-                open={showLogoutModal}
-                onClose={() => setShowLogoutModal(false)}
-              />
+            <LogoutConfirmation
+              open={showLogoutModal}
+              onClose={() => setShowLogoutModal(false)}
+            />
           </Stack>
         </Box>
       )}

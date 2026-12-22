@@ -44,7 +44,7 @@ export default function LogoutConfirmation({
       open={open}
       title="Log out of Nestfinity?"
       description="You will be signed out of your account on this device."
-      confirmText={isLogout ? "Logging out..." : "Yes, log out"}
+      confirmText={isLogout ? "Please wait..." : "Yes, log out"}
       confirmColor="error"
       disabled={isLogout}
       onClose={onClose}
