@@ -1296,15 +1296,10 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
                   setShowLogoutModal(true);
                 }}
                 sx={{
-                  // color: "error.main",
-                  // "& .MuiListItemIcon-root": {
-                  //   color: "error.main",
-                  // },
                   color: theme.palette.mode === "dark" ? "error.light": "error.main",
                   "& .MuiListItemIcon-root": {
                     color: theme.palette.mode === "dark" ? "error.light": "error.main",
                   },
-                  // backgroundColor: theme.palette.mode === "dark" && "error.light"
                 }}
               >
                 <ListItemIcon>

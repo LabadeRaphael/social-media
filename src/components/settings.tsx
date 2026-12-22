@@ -132,8 +132,10 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
 
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const verifiedIntent = params.get("google_verified");
+    // const params = new URLSearchParams(window.location.search);
+    const url = new URL(window.location.href);
+    // const verifiedIntent = params.get("google_verified");
+    const verifiedIntent = url.searchParams.get("google_verified");
 
     if (verifiedIntent === "change-email") {
       setOpenEmailModal(true);
@@ -148,7 +150,8 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
     }
 
     if (verifiedIntent) {
-      window.history.replaceState({}, "", window.location.pathname);
+      url.searchParams.delete("google_verified");
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     }
   }, []);
 
@@ -368,10 +371,15 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
       };
 
       const res = await updateUserMutation(payload);
-      // console.log(res?.message);
+      await refetchCurrentUser();
+
       const message = res?.message
       toast.success(message);
       setGooglePasswordVerified(false);
+      setPassword("");
+      setConfirmPassword("");
+      passwordFormik.resetForm();
+      savePasswordFormik.resetForm();
 
       return true;
     } catch (error: any) {
@@ -820,7 +828,9 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
               Security
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Change your password to help protect your account.
+              {currentUser?.hasPassword
+                ? "Manage your password and keep your account secure."
+                : "Add a password or connect another sign-in method to your account."}
             </Typography>
           </Box>
         </Stack>
@@ -910,7 +920,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
         <Divider sx={{ my: 3, borderColor: "divider" }} />
 
         <Stack spacing={2.5}>
-          <Box>
+          {/* <Box>
             <Typography variant="subtitle2" fontWeight={700} mb={0.5}>
               Update password
             </Typography>
@@ -918,7 +928,17 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
               Leave both password fields empty if you only want to update
               your profile information.
             </Typography>
-          </Box>
+          </Box> */}
+
+          <Typography variant="subtitle2" fontWeight={700} mb={0.5}>
+            {currentUser?.hasPassword ? "Change password" : "Set password"}
+          </Typography>
+
+          <Typography variant="body2" color="text.secondary">
+            {currentUser?.hasPassword
+              ? "Enter a new password only if you want to change your existing password. Leave both fields empty to update your other profile information."
+              : "Set a password to sign in with your email and password. Leave both fields empty if you only want to update your profile information."}
+          </Typography>
 
           <Box
             sx={{
@@ -1069,11 +1089,17 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
         <DynamicModal
           open={saveChangesModal}
           title="Save account changes?"
-          // description="Your profile information and any password change will be updated after you confirm your current password."
+          // description={
+          //   currentUser?.hasPassword
+          //     ? "Enter your current password to confirm these account changes."
+          //     : "Confirm your account changes."
+          // }
           description={
             currentUser?.hasPassword
               ? "Enter your current password to confirm these account changes."
-              : "Confirm your account changes."
+              : googlePasswordVerified && password
+                ? "Your Google account has been verified. Confirm to set your Nestfinity password."
+                : "Confirm your account changes."
           }
           confirmText={isUpdate || savePasswordFormik.isSubmitting ? "Please wait..." : "Confirm changes"}
           confirmColor="primary"
@@ -1082,6 +1108,10 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
           onClose={() => {
             setSaveChangesModal(false);
             setPassword("");
+            setConfirmPassword("");
+            setSaveAuthPassword("");
+            passwordFormik.resetForm();
+            savePasswordFormik.resetForm();
           }}
         >
           {currentUser?.hasPassword && (
@@ -1209,7 +1239,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
       </Paper >
 
       {/* ACCOUNT MANAGEMENT SECTION */}
-      <Paper Paper
+      <Paper
         elevation={0}
         sx={{
           p: { xs: 2, sm: 3, md: 3.5 },
