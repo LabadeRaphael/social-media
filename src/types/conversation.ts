@@ -16,7 +16,7 @@ export interface Conversation {
     text: string;
     duration?: number;
     fileSize?: number;
-    fileName?: number;
+    fileName?: string;
     createdAt: string;
   };
 }

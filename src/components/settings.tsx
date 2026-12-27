@@ -667,8 +667,6 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
           onClose={() => setOpenEmailModal(false)}
           onConfirm={formik.handleSubmit}
           disabled={!formik.isValid || formik.isSubmitting}
-          type="Change Email"
-
         >
           <Stack spacing={2}>
             <TextField
@@ -706,9 +704,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                 error={
                   formik.touched.password && Boolean(formik.errors.password)
                 }
-                // helperText={
-                //   formik.touched.password && formik.errors.password
-                // }
+                
                 helperText={
                   formik.touched.password
                     ? formik.errors.password || " "
@@ -920,15 +916,6 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
         <Divider sx={{ my: 3, borderColor: "divider" }} />
 
         <Stack spacing={2.5}>
-          {/* <Box>
-            <Typography variant="subtitle2" fontWeight={700} mb={0.5}>
-              Update password
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Leave both password fields empty if you only want to update
-              your profile information.
-            </Typography>
-          </Box> */}
 
           <Typography variant="subtitle2" fontWeight={700} mb={0.5}>
             {currentUser?.hasPassword ? "Change password" : "Set password"}
@@ -1380,8 +1367,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                 py: 1,
                 fontWeight: 650,
                 textTransform: "none",
-                backgroundColor: mode === "dark" && "error.light"
-
+                backgroundColor: mode === "dark" ? "error.light" : "error.main"
               }}
             >
               {googleReauthLoading ? "Please wait..." : "Delete account"}

@@ -550,72 +550,7 @@ export default function MessageBubble({
       1024
     ).toFixed(1)} GB`;
 
-
   };
-
-  // const getFileIcon = (
-  //   name?: string | null
-  // ) => {
-  //   const ext = name
-  //     ?.split(".")
-  //     .pop()
-  //     ?.toLowerCase();
-
-
-  //   if (!ext) return File;
-
-  //   if (
-  //     [
-  //       "jpg",
-  //       "jpeg",
-  //       "png",
-  //       "gif",
-  //       "webp",
-  //     ].includes(ext)
-  //   ) {
-  //     return FileImage;
-  //   }
-
-  //   if (
-  //     [
-  //       "mp3",
-  //       "wav",
-  //       "ogg",
-  //       "webm",
-  //     ].includes(ext)
-  //   ) {
-  //     return FileMusic;
-  //   }
-
-  //   if (
-  //     [
-  //       "mp4",
-  //       "mov",
-  //       "webm",
-  //     ].includes(ext)
-  //   ) {
-  //     return FileVideo;
-  //   }
-
-  //   if (
-  //     [
-  //       "pdf",
-  //       "doc",
-  //       "docx",
-  //       "txt",
-  //       "xlsx",
-  //       "xls",
-  //       "ppt",
-  //       "pptx",
-  //     ].includes(ext)
-  //   ) {
-  //     return FileText;
-  //   }
-
-  //   return File;
-
-
-  // };
 
   const fileType =
     type === "DOCUMENT" && fileName
@@ -1249,7 +1184,7 @@ export default function MessageBubble({
                 fontWeight={600}
                 noWrap
                 title={
-                  fileName
+                  fileName ?? undefined
                 }
               >
                 {fileName ||

@@ -2366,7 +2366,6 @@ const VoiceRecorder = forwardRef<VoiceRecorderHandle, Props>(
         sendVoice(
           {
             file,
-            conversationId,
           },
           {
             onSuccess:

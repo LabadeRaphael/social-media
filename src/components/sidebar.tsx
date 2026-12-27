@@ -118,11 +118,11 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
     searchInputRef.current?.focus();
   };
 
-  const handleMoreMenuOpen = (
-    event: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    setMoreMenuAnchorEl(event.currentTarget);
-  };
+  // const handleMoreMenuOpen = (
+  //   event: React.MouseEvent<HTMLButtonElement>
+  // ) => {
+  //   setMoreMenuAnchorEl(event.currentTarget);
+  // };
 
   const [accountMenuAnchor, setAccountMenuAnchor] =
     useState<null | HTMLElement>(null);
@@ -157,8 +157,8 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
     [debouncedHandler]
   );
 
-  function formatFileSize(bytes: number) {
-    if (bytes < 1024) return `${bytes} B`;
+  function formatFileSize(bytes?: number) {
+    if (bytes == null || bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     if (bytes < 1024 * 1024 * 1024)
       return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -222,7 +222,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
         };
       });
     } else {
-      const formatDuration = (seconds: number) => {
+      const formatDuration = (seconds?: number) => {
         if (!seconds || isNaN(seconds)) return "0:00";
 
         const m = Math.floor(seconds / 60);
@@ -255,7 +255,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
         console.log("The other user", otherUser);
         console.log("isOnline", isOnline);
 
-        const fileType = getFileType(conv?.lastMessage?.fileName);
+        const fileType = getFileType(conv?.lastMessage?.fileName ?? "");
 
         return {
           type: "conversation",
@@ -340,6 +340,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
   const { mutate: markRead } = useMarkMessagesAsRead();
 
   const handleSelectChat = useCallback(
+
     async (userId: string) => {
       console.log("conversations:", conversations);
       console.log("clicked userId:", userId);
@@ -364,11 +365,12 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
       }
 
       try {
+        if (!currentUser) return;
         console.log("CurrentUser.sub:", currentUser?.id);
         console.log("Selected userId:", userId);
 
         const newConv = await mutateAsync({
-          participantIds: [currentUser?.id, userId],
+          participantIds: [currentUser.id, userId],
         });
 
         console.log(newConv);
@@ -798,14 +800,13 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
                     if (conv.type === "user") {
                       handleSelectChat(conv.id);
                     } else {
-                      const existingConv = conversations.find(
-                        (c) => c.id === conv.id
+                      const existingConv = (conversations as Conversation[]).find(
+                        (c: Conversation) => c.id === conv.id
                       );
-
                       if (existingConv) {
                         dispatch(setSelectedChat(existingConv));
                         setActiveView("chat");
-                        markRead(existingConv.id);
+                        markRead({ conversationId: existingConv.id });
                         resetUnread(existingConv.id);
                       }
                     }
@@ -1001,7 +1002,7 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
                         >
                           <TypingIndicator
                             conversationId={conv.id}
-                            currentUserId={currentUser?.id}
+                            currentUserId={currentUser?.id ?? ""}
                             fallback={conv.lastMessagePreview}
                           />
                         </Box>
@@ -1059,111 +1060,6 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
 
       {/* ================= PROFILE FOOTER ================= */}
       {currentUser && (
-        // <Box
-        //   onClick={() => setActiveView("settings")}
-        //   sx={{
-        //     flexShrink: 0,
-        //     px: 1.5,
-        //     py: 1.35,
-        //     borderTop: "1px solid",
-        //     borderColor: "divider",
-        //     bgcolor:
-        //       theme.palette.mode === "dark"
-        //         ? "rgba(255,255,255,0.018)"
-        //         : "rgba(0,0,0,0.012)",
-        //     cursor: "pointer",
-        //     transition: "background-color 0.18s ease",
-
-        //     "&:hover": {
-        //       bgcolor:
-        //         theme.palette.mode === "dark"
-        //           ? "rgba(255,194,68,0.055)"
-        //           : "rgba(255,194,68,0.065)",
-        //     },
-        //   }}
-        // >
-        //   <Stack
-        //     direction="row"
-        //     spacing={1.25}
-        //     alignItems="center"
-        //   >
-        //     <Box
-        //       sx={{
-        //         position: "relative",
-        //         flexShrink: 0,
-        //       }}
-        //     >
-        //       <Avatar
-        //         src={currentUser?.avatarUrl}
-        //         sx={{
-        //           width: 42,
-        //           height: 42,
-        //           bgcolor: "primary.main",
-        //           fontSize: "0.9rem",
-        //           fontWeight: 600,
-        //         }}
-        //       >
-        //         {currentUser?.userName?.[0]?.toUpperCase()}
-        //       </Avatar>
-
-        //       <Box
-        //         sx={{
-        //           position: "absolute",
-        //           right: -1,
-        //           bottom: -1,
-        //           width: 10,
-        //           height: 10,
-        //           borderRadius: "50%",
-        //           bgcolor: "primary.main",
-        //           border: "2px solid",
-        //           borderColor: "background.paper",
-        //         }}
-        //       />
-        //     </Box>
-
-        //     <Box
-        //       sx={{
-        //         minWidth: 0,
-        //         flex: 1,
-        //       }}
-        //     >
-        //       <Typography
-        //         sx={{
-        //           fontSize: "0.82rem",
-        //           fontWeight: 600,
-        //           color: "text.primary",
-        //           overflow: "hidden",
-        //           textOverflow: "ellipsis",
-        //           whiteSpace: "nowrap",
-        //         }}
-        //       >
-        //         {currentUser?.userName
-        //           ? currentUser.userName.at(0)?.toUpperCase() +
-        //           currentUser.userName.slice(1).toLowerCase()
-        //           : "Unknown User"}
-        //       </Typography>
-
-        //       <Typography
-        //         sx={{
-        //           mt: 0.2,
-        //           fontSize: "0.69rem",
-        //           color: "text.secondary",
-        //           overflow: "hidden",
-        //           textOverflow: "ellipsis",
-        //           whiteSpace: "nowrap",
-        //         }}
-        //       >
-        //         {currentUser?.email}
-        //       </Typography>
-        //     </Box>
-
-        //     <MoreVertical
-        //       size={17}
-        //       strokeWidth={1.8}
-        //       color={theme.palette.text.secondary}
-        //     />
-        //   </Stack>
-        // </Box>
         <Box
           sx={{
             p: 1.5,
@@ -1296,9 +1192,9 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
                   setShowLogoutModal(true);
                 }}
                 sx={{
-                  color: theme.palette.mode === "dark" ? "error.light": "error.main",
+                  color: theme.palette.mode === "dark" ? "error.light" : "error.main",
                   "& .MuiListItemIcon-root": {
-                    color: theme.palette.mode === "dark" ? "error.light": "error.main",
+                    color: theme.palette.mode === "dark" ? "error.light" : "error.main",
                   },
                 }}
               >
@@ -1319,4 +1215,3 @@ export default function Sidebar({ setActiveView }: SidebarProps) {
     </Box>
   );
 }
-

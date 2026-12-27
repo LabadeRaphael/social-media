@@ -5,6 +5,7 @@ import { RequestEmailChangePayload } from "@/types/email-change";
 import axios from "axios";
 import { LoginPayload } from "@/types/login";
 import { SignupPayload } from "../types/signup";
+import { CurrentUser } from "@/types/current-user";
 
 
 const getUserToken = async () => {
@@ -72,9 +73,9 @@ const recoverAccount = async (email: string) => {
 
 };
 
-const getCurrentUser = async () => {
+const getCurrentUser = async() : Promise<CurrentUser | null> => {
   try {
-    const response = await api.get("/users/profile");
+    const response = await api.get<CurrentUser | null>("/users/profile");
     return response.data
 
   } catch (error: any) {

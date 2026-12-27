@@ -1,8 +1,8 @@
 "use client";
 
+import { MessageAlertProps } from "@/types/message-alert";
 import { Box, Typography, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { MessageAlertProps } from "@/types/MessageAlertProps";
 import { X } from "lucide-react";
 
 const MessageAlert = ({ message, status, onClose }: MessageAlertProps) => {

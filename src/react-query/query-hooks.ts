@@ -14,11 +14,12 @@ import {
 
 import { useDispatch } from "react-redux";
 import { setSelectedChat } from "@/redux/chats-slice";
+import { CurrentUser } from "@/types/current-user";
 
 
 // Get current user
 const useCurrentUser = () => {
-  return useQuery({
+  return useQuery <CurrentUser | null>({
     queryKey: ["profile"],
     queryFn: () => getCurrentUser(),
   });

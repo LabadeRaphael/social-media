@@ -91,8 +91,8 @@ export function useChatWindow({
     );
   }, [selectedChat, currentUser?.id]);
 
-  const matchedMessageIds = useMemo(() => {
-    return new Set(
+  const matchedMessageIds = useMemo <Set<string>>(() => {
+    return new Set<string>(
       searchResults.map((message: Message) => message.id)
     );
   }, [searchResults]);
