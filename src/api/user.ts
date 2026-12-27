@@ -352,6 +352,23 @@ const verifyEmail = async (token: string) => {
   }
 };
 
+// const verifyEmail = async (token: string) => {
+//   try {
+//     const response = await api.post("/auth/verify-email", {
+//       token,
+//     });
+
+//     console.log("API RESPONSE:", response.data);
+
+//     return response.data;
+//   } catch (error: any) {
+//     console.log("API ERROR:", error);
+//     throw error.response?.data || error;
+//   } finally {
+//     console.log("VERIFY EMAIL REQUEST FINISHED");
+//   }
+// };
+
 const resendVerification = async (email: string) => {
   try {
     const response = await api.post("/auth/resend-verification", {

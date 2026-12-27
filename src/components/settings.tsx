@@ -1059,7 +1059,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                 Save your changes
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Your profile updates and optional password change are saved together.
+                Your profile updates and password changes are saved together.
               </Typography>
             </Box>
 

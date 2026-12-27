@@ -103,7 +103,7 @@ export default function SessionLoader() {
             }}
           >
             <Image
-              src="/logo.png"
+              src="/images/logo.png"
               alt="Nestfinity logo"
               width={48}
               height={48}

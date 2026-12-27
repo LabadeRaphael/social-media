@@ -74,7 +74,10 @@ const getErrorMessage = (error: unknown): string => {
 };
 
 function VerifyEmailContent() {
+
+
   const theme = useTheme();
+
   const mode = theme.palette.mode;
   const router = useRouter();
 
@@ -96,25 +99,54 @@ function VerifyEmailContent() {
 
   const isDark = mode === "dark";
   const accentColor = theme.palette.primary.main;
+  useEffect(() => {
+    console.log("VERIFY EMAIL COMPONENT MOUNTED");
 
-  const handleVerification = (verificationToken: string) => {
+    return () => {
+      console.log("VERIFY EMAIL COMPONENT UNMOUNTED");
+    };
+  }, []);
+  // const handleVerification = (verificationToken: string) => {
+  //   setStatus("checking");
+  //   setErrorMessage("");
+
+  //   verifyEmailMutation.mutate(verificationToken, {
+  //     onSuccess: (data) => {
+  //       console.log("PAGE-LEVEL SUCCESS:", data);
+  //       setStatus("success");
+  //       console.log("SUCCESS STATE SET");
+  //     },
+
+  //     onError: (error) => {
+  //       console.log("VERIFICATION ERROR CALLBACK:", error);
+  //       const message = getErrorMessage(error);
+
+  //       setErrorMessage(message);
+  //       setStatus("error");
+  //     },
+
+  //     onSettled: (data, error) => {
+  //       console.log("ON SETTLED:", { data, error });
+  //     },
+  //   });
+  // };
+  const handleVerification = async (verificationToken: string) => {
     setStatus("checking");
     setErrorMessage("");
 
-    verifyEmailMutation.mutate(verificationToken, {
-      onSuccess: () => {
-        setStatus("success");
-      },
+    try {
+      const data = await verifyEmailMutation.mutateAsync(verificationToken);
 
-      onError: (error) => {
-        const message = getErrorMessage(error);
+      console.log("PAGE RECEIVED SUCCESS:", data);
 
-        setErrorMessage(message);
-        setStatus("error");
-      },
-    });
+      setStatus("success");
+    } catch (error) {
+      console.log("PAGE RECEIVED ERROR:", error);
+
+      setErrorMessage(getErrorMessage(error));
+      setStatus("error");
+    }
   };
-
   useEffect(() => {
     if (!token) {
       setStatus("missing");
@@ -154,7 +186,7 @@ function VerifyEmailContent() {
 
       setResendMessage(
         response?.message ||
-          "If an unverified account exists for that email, a verification link will be sent."
+        "If an unverified account exists for that email, a verification link will be sent."
       );
 
       resetForm();
@@ -356,10 +388,10 @@ function VerifyEmailContent() {
                     textAlign: "left",
                     ...(isDark && resendSuccess
                       ? {
-                          backgroundColor:
-                            "rgba(255,194,68,0.12)",
-                          color: accentColor,
-                        }
+                        backgroundColor:
+                          "rgba(255,194,68,0.12)",
+                        color: accentColor,
+                      }
                       : {}),
                   }}
                 >
@@ -453,7 +485,7 @@ function VerifyEmailContent() {
                         }}
                       >
                         {isSubmitting ||
-                        resendVerificationMutation.isPending
+                          resendVerificationMutation.isPending
                           ? "Sending verification email..."
                           : "Resend verification email"}
                       </Button>
