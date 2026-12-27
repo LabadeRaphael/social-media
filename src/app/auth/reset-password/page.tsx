@@ -10,7 +10,7 @@ import {
   InputAdornment,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { Eye, EyeOff } from "lucide-react";
@@ -32,7 +32,7 @@ const ResetPasswordSchema = Yup.object().shape({
     .required("Confirm password is required"),
 });
 
-export default function ResetPasswordPage() {
+function ResetPasswordContent() {
   const theme = useTheme();
   const mode = theme.palette.mode;
 
@@ -302,5 +302,12 @@ export default function ResetPasswordPage() {
         </Box>
       </Typography>
     </AuthLayout>
+  );
+}
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordContent />
+    </Suspense>
   );
 }
