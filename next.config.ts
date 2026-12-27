@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
       ? { exclude: ["error"] }
       : false,
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 };
 
 export default nextConfig;

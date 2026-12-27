@@ -55,11 +55,6 @@ export default function ChatInput({
   onFileUpload,
   onEmojiSelect,
 }: ChatInputProps) {
-  const theme = useTheme();
-
-  const isMobileOrTablet = useMediaQuery(
-    theme.breakpoints.down("md")
-  );
 
   const hasMessage = newMessage.trim().length > 0;
 
