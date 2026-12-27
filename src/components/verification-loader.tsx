@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -12,11 +11,14 @@ export default function VerificationLoader() {
     return (
         <Box
             sx={{
+                width: "100%",
+                display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
             }}
         >
             <Stack alignItems="center" spacing={3} sx={{ px: 3 }}>
+                {/* Animated brand mark */}
                 <Box
                     sx={{
                         position: "relative",
@@ -42,40 +44,45 @@ export default function VerificationLoader() {
                             border: "2px solid transparent",
                             borderTopColor: gold,
                             borderRightColor: alpha(gold, 0.35),
-                            animation: "verification-orbit 1.8s linear infinite",
+                            animation: "nestfinity-verification-orbit 1.8s linear infinite",
                         },
 
-                        "@keyframes verification-orbit": {
-                            to: { transform: "rotate(360deg)" },
+                        "@keyframes nestfinity-verification-orbit": {
+                            "0%": { transform: "rotate(0deg)" },
+                            "100%": { transform: "rotate(360deg)" },
+                        },
+
+                        "@keyframes nestfinity-verification-pulse": {
+                            "0%, 100%": {
+                                transform: "scale(1)",
+                                opacity: 1,
+                            },
+                            "50%": {
+                                transform: "scale(0.94)",
+                                opacity: 0.85,
+                            },
                         },
 
                         "@media (prefers-reduced-motion: reduce)": {
-                            "&::after": { animation: "none" },
+                            "&::after": {
+                                animation: "none",
+                                borderTopColor: gold,
+                            },
                         },
                     }}
                 >
+                    {/* Inner logo container */}
                     <Box
                         sx={{
-                            width: 54,
-                            height: 54,
+                            width: 50,
+                            height: 50,
                             borderRadius: "50%",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
                             bgcolor: "background.paper",
                             boxShadow: `0 4px 24px ${alpha(gold, 0.16)}`,
-                            animation: "verification-pulse 2s ease-in-out infinite",
-
-                            "@keyframes verification-pulse": {
-                                "0%, 100%": {
-                                    transform: "scale(1)",
-                                    opacity: 1,
-                                },
-                                "50%": {
-                                    transform: "scale(0.94)",
-                                    opacity: 0.85,
-                                },
-                            },
+                            animation: "nestfinity-verification-pulse 2s ease-in-out infinite",
 
                             "@media (prefers-reduced-motion: reduce)": {
                                 animation: "none",
@@ -83,10 +90,10 @@ export default function VerificationLoader() {
                         }}
                     >
                         <Image
-                            src="/logo.png"
+                            src="/images/logo.png"
                             alt="Nestfinity logo"
-                            width={40}
-                            height={40}
+                            width={36}
+                            height={36}
                             priority
                             style={{
                                 borderRadius: "50%",
