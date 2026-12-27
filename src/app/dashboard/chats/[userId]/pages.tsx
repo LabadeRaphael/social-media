@@ -1,13 +1,14 @@
 "use client";
 
-import { Box, useParams, useMediaQuery } from "@mui/material";
+import { Box, useMediaQuery } from "@mui/material";
 import ChatWindow from "@/components/chat/chat-window";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedChat } from "@/redux/chats-slice";
-import { useAllConversations, useConversationByUserId, useJoinAllConversations } from "@/react-query/query-hooks";
+import { useAllConversations} from "@/react-query/query-hooks";
 import toast from "react-hot-toast";
 import type { RootState } from "@/redux/store";
+import { useParams } from "next/navigation";
 
 export default function SpecificChatPage() {
   const { userId } = useParams<{ userId: string }>();
@@ -15,8 +16,6 @@ export default function SpecificChatPage() {
   const selectedChat = useSelector((state: RootState) => state.chatReducer.selectedChat);
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
   const { data: conversation, isLoading, error } = useAllConversations();
-  useJoinAllConversations()
-
 
   // Display error toast if conversation fetch fails
   useEffect(() => {
