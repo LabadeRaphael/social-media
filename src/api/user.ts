@@ -8,40 +8,63 @@ import { SignupPayload } from "../types/signup";
 import { CurrentUser } from "@/types/current-user";
 
 
+// const getUserToken = async () => {
+//   console.log("get user trigger");
+
+//   try {
+//     const response = await api.get("/auth/token-info");
+//     console.log("get user /auth/token-info", response);
+//     return response.data;
+//   } catch (error) {
+//     if (
+//       !axios.isAxiosError(error) ||
+//       error.response?.status === 401
+//     ) {
+//       return null;
+//     }
+//     console.log("get user /auth/token-info error", error);
+//     throw error;
+//   }
+
+//   try {
+//     const response = await api.post("/auth/refresh-token");
+//     console.log("get user /auth/refresh-token", response);
+//     return response.data;
+//   } catch (error) {
+//     if (
+//       axios.isAxiosError(error) &&
+//       error.response?.status === 401
+//     ) {
+//       console.log("get user /auth/refresh-token error", error);
+//       return null;
+//     }
+//     console.log("error", error);
+//     throw error;
+//   }
+// };
+
 const getUserToken = async () => {
   console.log("get user trigger");
 
   try {
     const response = await api.get("/auth/token-info");
-    console.log("get user /auth/token-info", response);
-    return response.data;
-  } catch (error) {
-    if (
-      !axios.isAxiosError(error) ||
-      error.response?.status === 401
-    ) {
-      return null;
-    }
-    console.log("get user /auth/token-info error", error);
-    throw error;
-  }
 
-  try {
-    const response = await api.post("/auth/refresh-token");
-    console.log("get user /auth/refresh-token", response);
+    console.log("get user /auth/token-info", response);
+
     return response.data;
-  } catch (error) {
+  } catch (error: unknown) {
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401
     ) {
-      console.log("get user /auth/refresh-token error", error);
       return null;
     }
-    console.log("error", error);
+
+    console.log("get user /auth/token-info error", error);
     throw error;
   }
 };
+
 
 const signupUser = async (values: SignupPayload) => {
   try {
