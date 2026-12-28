@@ -52,7 +52,7 @@ const getUserToken = async () => {
     console.log("get user /auth/token-info", response);
 
     return response.data;
-  } catch (error: unknown) {
+  } catch (error) {
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401
