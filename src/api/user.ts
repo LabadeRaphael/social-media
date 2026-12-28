@@ -18,11 +18,12 @@ const getUserToken = async () => {
   } catch (error) {
     if (
       !axios.isAxiosError(error) ||
-      error.response?.status !== 401
+      error.response?.status === 401
     ) {
-      console.log("get user /auth/token-info error", error);
-      throw error;
+      return null;
     }
+    console.log("get user /auth/token-info error", error);
+    throw error;
   }
 
   try {
