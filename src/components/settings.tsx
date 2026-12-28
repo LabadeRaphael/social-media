@@ -1350,7 +1350,6 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
 
             <Button
               variant="outlined"
-              color="error"
               startIcon={<Trash2 size={17} />}
               disabled={googleReauthLoading}
               onClick={() => {
@@ -1367,6 +1366,7 @@ export default function SettingsPage({ setActiveView }: SettingProp) {
                 py: 1,
                 fontWeight: 650,
                 textTransform: "none",
+                color: mode === "light" ? "error.light" : "error.main",
                 backgroundColor: mode === "dark" ? "error.light" : "error.main"
               }}
             >
